@@ -2271,11 +2271,20 @@ app.post("/api/assistant", async (req, res) => {
         ];
 
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+        // Dùng agent/family riêng (không dùng chung keepAliveAgent của Shopee API):
+        // một số nhà cung cấp cloud (Render...) cấp IPv6 cho container nhưng egress IPv6
+        // lại không thông ra ngoài tới 1 số host — request bị treo (hang) tới khi hết
+        // timeout thay vì báo lỗi connect ngay, dù domain khác (vd Shopee) vẫn chạy bình
+        // thường (do route IPv4 hoặc hạ tầng khác). Ép family:4 + agent mới để tránh.
         const geminiRes = await axios.post(url, {
             system_instruction: { parts: [{ text: ASSISTANT_SYSTEM_PROMPT }] },
             contents,
             generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
-        }, { timeout: 45000 });
+        }, {
+            timeout: 45000,
+            family: 4,
+            httpsAgent: new https.Agent({ keepAlive: false, family: 4 }),
+        });
 
         const answer = geminiRes.data?.candidates?.[0]?.content?.parts?.map(p => p.text).join("").trim();
         if (!answer) {
