@@ -2275,7 +2275,7 @@ app.post("/api/assistant", async (req, res) => {
             system_instruction: { parts: [{ text: ASSISTANT_SYSTEM_PROMPT }] },
             contents,
             generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
-        }, { timeout: 20000 });
+        }, { timeout: 45000 });
 
         const answer = geminiRes.data?.candidates?.[0]?.content?.parts?.map(p => p.text).join("").trim();
         if (!answer) {
@@ -2286,7 +2286,11 @@ app.post("/api/assistant", async (req, res) => {
     } catch (err) {
         console.error("Lỗi /api/assistant:", err.response?.data || err.message);
         const geminiMsg = err.response?.data?.error?.message;
-        res.status(500).json({ success: false, error: geminiMsg || err.message });
+        const isTimeout = err.code === "ECONNABORTED" || /timeout/i.test(err.message || "");
+        res.status(isTimeout ? 504 : 500).json({
+            success: false,
+            error: geminiMsg || (isTimeout ? "Trợ lý AI phản hồi quá lâu, vui lòng thử lại." : err.message),
+        });
     }
 });
 
