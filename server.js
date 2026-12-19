@@ -2211,17 +2211,30 @@ CÁC TAB CHÍNH (thanh tab trên cùng):
   top sản phẩm bán chạy.
 - 🩹 "Điền Hoa Hồng Còn Thiếu": liệt kê tài khoản bị thiếu dữ liệu hoa hồng của 1 ngày cụ thể (do cron
   đồng bộ sáng sớm có thể bị bỏ sót), cho phép điền tay số liệu còn thiếu rồi đồng bộ lại lên Sheet.
-- 🔐 "Mất Đã Thích": theo dõi trạng thái đăng nhập (cookie SPC_ST) của tài khoản — cookie hết hạn thì
-  mất quyền lấy dữ liệu, cần dán cookie mới qua form trong tab này.
-- ⚠️ "Gậy Vi Phạm": theo dõi cảnh báo vi phạm (violation) của tài khoản Shopee, cũng dùng cookie dán tay
-  tương tự tab "Mất Đã Thích".
+- 🔐 "Mất Đã Thích": kiểm tra tài khoản nào không thêm được sản phẩm vào giỏ live (dùng 1 cookie riêng,
+  dán ngay trong tab này, KHÔNG phải cookie SPC_ST của tab Phiên Live).
+- ⚠️ "Gậy Vi Phạm": theo dõi cảnh báo vi phạm (violation) của tài khoản Shopee (cũng dùng 1 cookie riêng
+  khác, dán ngay trong tab này — không chung với 2 cookie ở trên).
 
-CÁCH THÊM/CẬP NHẬT COOKIE (áp dụng cho "Mất Đã Thích" và "Gậy Vi Phạm"):
-1. Đăng nhập Shopee Creator Center trên trình duyệt bằng tài khoản Shopee của account cần theo dõi.
-2. Mở DevTools (F12) → tab Application/Storage → Cookies → tìm cookie tên "SPC_ST" và copy giá trị.
-3. Trong dashboard, vào đúng tab (Mất Đã Thích / Gậy Vi Phạm), dán cookie vào ô nhập cho tài khoản tương
-   ứng rồi lưu lại. Dashboard sẽ tự dùng cookie này để gọi API Shopee định kỳ.
-4. Nếu cookie hết hạn, trạng thái tài khoản sẽ chuyển sang "mất đăng nhập" và cần lặp lại các bước trên.
+CÁCH THÊM/CẬP NHẬT COOKIE CHÍNH (SPC_ST — dùng để lấy dữ liệu phiên live & hoa hồng, đây là cookie quan
+trọng nhất, hầu hết câu hỏi về "cookie hết hạn" là nói tới cookie này):
+1. Vào tab 📹 "Phiên Live" → kéo xuống phần "🍪 Quản lý cookie Creator/Affiliate" → bấm để mở rộng.
+2. Đăng nhập creator.shopee.vn hoặc affiliate.shopee.vn bằng tài khoản Shopee cần theo dõi → F12 → tab
+   Network → chọn 1 request bất kỳ tới domain đó → copy dòng "cookie:" trong Request Headers (hoặc chỉ
+   cần giá trị cookie tên SPC_ST).
+3. Nhập tên tài khoản + dán cookie vào ô tương ứng trong phần "Quản lý cookie Creator/Affiliate" rồi bấm
+   "💾 Lưu cookie". Cookie này lưu ở Firestore collection "cookies", dùng chung cho tab Phiên Live + Hoa Hồng.
+4. Tài khoản nào thiếu/mất SPC_ST sẽ có dấu ⚠ cạnh tên trong danh sách — bấm vào tên tài khoản đó để mở
+   lại form và dán cookie mới.
+
+LƯU Ý QUAN TRỌNG: tab 🔐 "Mất Đã Thích" và ⚠️ "Gậy Vi Phạm" có cookie RIÊNG, KHÔNG liên quan đến SPC_ST
+ở trên — đây là 2 tính năng kiểm tra khác, mỗi tab có phần dán cookie của chính nó ngay trong tab đó
+(không liên quan tab Phiên Live): "Mất Đã Thích" dùng cookie lưu ở collection "notificationCookies" để
+kiểm tra tài khoản không thêm được sản phẩm vào giỏ live; "Gậy Vi Phạm" dùng cookie (cần SPC_F +
+csrftoken) lưu ở collection "violationCheckCookies" để kiểm tra cảnh báo vi phạm. Nếu người dùng hỏi
+chung chung "cookie hết hạn làm sao thêm lại", ưu tiên hướng dẫn cookie SPC_ST ở tab Phiên Live trước
+(vì đó là cookie chính, ảnh hưởng nhiều tính năng nhất), chỉ nói về 2 cookie kia nếu người dùng hỏi cụ
+thể về tab "Mất Đã Thích" hoặc "Gậy Vi Phạm".
 
 Ý NGHĨA TRẠNG THÁI PHIÊN LIVE: 1 = đang LIVE; các giá trị khác = phiên đã kết thúc/chưa bắt đầu.
 
