@@ -48,7 +48,7 @@ if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && L
 // Thiếu biến này thì route /api/assistant trả lỗi 503, không ảnh hưởng các
 // tính năng khác của server — giống cách xử lý MONGODB_URI/SMTP_*.
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
-const GEMINI_MODEL    = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+const GEMINI_MODEL    = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 if (GEMINI_API_KEY) {
     console.log("✅ Trợ lý AI: đã cấu hình Gemini API");
 } else {

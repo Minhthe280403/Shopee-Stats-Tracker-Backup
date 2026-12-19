@@ -68,7 +68,9 @@ Cần set:
   phí** tại https://aistudio.google.com/apikey. **Lưu ý:** đây là Gemini
   API (Google AI Studio), khác với gói "Gemini Plus/Pro" (gemini.google.com)
   — gói đó không dùng để gọi API từ server được.
-- `GEMINI_MODEL` — tuỳ chọn, mặc định `gemini-2.0-flash`.
+- `GEMINI_MODEL` — tuỳ chọn, mặc định `gemini-3.8-flash`. Nếu sau này Google
+  lại đổi tên model (vd báo lỗi "model no longer available"), set biến này
+  sang model mới theo thông báo lỗi mà không cần sửa code.
 
 Thiếu `GEMINI_API_KEY` thì route `/api/assistant` trả lỗi 503 (chat báo lỗi
 trong khung chat), các tính năng khác của dashboard (tour, FAQ tĩnh) vẫn
