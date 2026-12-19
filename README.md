@@ -53,3 +53,29 @@ Thiếu `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS`/`ALERT_EMAIL_TO` thì tính năng t�
 tắt (log cảnh báo lúc khởi động), không ảnh hưởng các tính năng khác.
 
 Test ngay không cần chờ 10 phút: `GET /api/live-alerts/test`.
+
+## Trợ lý AI hỗ trợ người dùng mới (chatbot)
+
+Dashboard có 1 trợ lý ảo (nút 💬 góc dưới bên phải) để giúp người mới làm
+quen: trả lời tự do mọi câu hỏi về cách dùng dashboard (dùng Gemini API),
+có sẵn vài câu hỏi thường gặp bấm 1 phát ra câu trả lời, và một tour giới
+thiệu nhanh hiện ra 1 lần cho người dùng mới (lưu trạng thái đã xem bằng
+`localStorage`, không cần server).
+
+Cần set:
+
+- `GEMINI_API_KEY` — API key của Google AI Studio (Gemini API), lấy **miễn
+  phí** tại https://aistudio.google.com/apikey. **Lưu ý:** đây là Gemini
+  API (Google AI Studio), khác với gói "Gemini Plus/Pro" (gemini.google.com)
+  — gói đó không dùng để gọi API từ server được.
+- `GEMINI_MODEL` — tuỳ chọn, mặc định `gemini-2.0-flash`.
+
+Thiếu `GEMINI_API_KEY` thì route `/api/assistant` trả lỗi 503 (chat báo lỗi
+trong khung chat), các tính năng khác của dashboard (tour, FAQ tĩnh) vẫn
+hoạt động bình thường. Hỏi/trả lời **không** gửi dữ liệu thật của tài khoản
+(doanh thu, cookie...) sang Gemini — chỉ gửi đúng câu hỏi của người dùng và
+hướng dẫn tĩnh về cách dùng app.
+
+**Không commit `GEMINI_API_KEY` vào Git.** Thêm vào `.env` ở local, và vào
+mục Environment Variables trên Render dashboard (xem `render.yaml`), giống
+cách xử lý `MONGODB_URI`/`SMTP_*`.

@@ -43,6 +43,18 @@ if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && L
     console.warn("⚠️  Thiếu SMTP_HOST/SMTP_USER/SMTP_PASS/ALERT_EMAIL_TO — tính năng cảnh báo live sắp 24h sẽ không hoạt động");
 }
 
+// ── Trợ lý AI (chatbot hỗ trợ người dùng mới) ───────────────────────────────
+// Cần set GEMINI_API_KEY (lấy free tại https://aistudio.google.com/apikey).
+// Thiếu biến này thì route /api/assistant trả lỗi 503, không ảnh hưởng các
+// tính năng khác của server — giống cách xử lý MONGODB_URI/SMTP_*.
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
+const GEMINI_MODEL    = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+if (GEMINI_API_KEY) {
+    console.log("✅ Trợ lý AI: đã cấu hình Gemini API");
+} else {
+    console.warn("⚠️  Thiếu GEMINI_API_KEY — tính năng trợ lý AI (chatbot) sẽ không hoạt động");
+}
+
 // key = `${accountKey}__${sessionId}` của các phiên ĐÃ gửi cảnh báo quá giờ —
 // chặn gửi trùng nhiều lần cho cùng 1 phiên. Chỉ ở trong RAM (mất khi restart
 // server), chấp nhận được vì trong trường hợp hiếm đó chỉ gửi lại tối đa 1 lần.
@@ -2177,6 +2189,91 @@ app.get("/api/reports/top-products", async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// ── Trợ lý AI: trả lời câu hỏi tự do của người dùng về cách dùng dashboard ──
+// Prompt hệ thống mô tả đúng các tab/tính năng thật của app, để bot bám sát
+// thực tế thay vì bịa — không liên quan gì tới dữ liệu Shopee thật của các
+// tài khoản (không gửi dữ liệu người dùng sang Gemini).
+const ASSISTANT_SYSTEM_PROMPT = `Bạn là trợ lý ảo của "Shopee Creator Stats Tracker" — dashboard nội bộ theo dõi
+thống kê phiên live & hoa hồng affiliate của nhiều tài khoản Shopee Creator, chia theo người phụ trách
+(HIẾU, THẾ, HUỆ, ĐẠI...). Nhiệm vụ của bạn là hướng dẫn NGƯỜI MỚI sử dụng dashboard này. Luôn trả lời
+ngắn gọn, đúng trọng tâm, bằng tiếng Việt, theo đúng các tính năng dưới đây — không bịa ra tính năng
+không tồn tại:
+
+CÁC TAB CHÍNH (thanh tab trên cùng):
+- 📹 "Phiên Live": danh sách tài khoản & phiên live hiện tại/gần nhất (trạng thái LIVE hay đã kết thúc),
+  xem sản phẩm trong phiên, có nút "Làm mới" để lấy dữ liệu mới nhất từ Shopee.
+- 💰 "Hoa Hồng": xem hoa hồng affiliate theo ngày/khoảng ngày của từng tài khoản, có bảng tổng hợp theo
+  người phụ trách, có thể Export Excel. Có nút đồng bộ dữ liệu lên Google Sheet (tab HH/VIDEO/PHỤ TRÁCH).
+- 📊 "Báo Cáo": các báo cáo xếp hạng (ranking) tài khoản theo doanh thu, xu hướng (trend) theo thời gian,
+  top sản phẩm bán chạy.
+- 🩹 "Điền Hoa Hồng Còn Thiếu": liệt kê tài khoản bị thiếu dữ liệu hoa hồng của 1 ngày cụ thể (do cron
+  đồng bộ sáng sớm có thể bị bỏ sót), cho phép điền tay số liệu còn thiếu rồi đồng bộ lại lên Sheet.
+- 🔐 "Mất Đã Thích": theo dõi trạng thái đăng nhập (cookie SPC_ST) của tài khoản — cookie hết hạn thì
+  mất quyền lấy dữ liệu, cần dán cookie mới qua form trong tab này.
+- ⚠️ "Gậy Vi Phạm": theo dõi cảnh báo vi phạm (violation) của tài khoản Shopee, cũng dùng cookie dán tay
+  tương tự tab "Mất Đã Thích".
+
+CÁCH THÊM/CẬP NHẬT COOKIE (áp dụng cho "Mất Đã Thích" và "Gậy Vi Phạm"):
+1. Đăng nhập Shopee Creator Center trên trình duyệt bằng tài khoản Shopee của account cần theo dõi.
+2. Mở DevTools (F12) → tab Application/Storage → Cookies → tìm cookie tên "SPC_ST" và copy giá trị.
+3. Trong dashboard, vào đúng tab (Mất Đã Thích / Gậy Vi Phạm), dán cookie vào ô nhập cho tài khoản tương
+   ứng rồi lưu lại. Dashboard sẽ tự dùng cookie này để gọi API Shopee định kỳ.
+4. Nếu cookie hết hạn, trạng thái tài khoản sẽ chuyển sang "mất đăng nhập" và cần lặp lại các bước trên.
+
+Ý NGHĨA TRẠNG THÁI PHIÊN LIVE: 1 = đang LIVE; các giá trị khác = phiên đã kết thúc/chưa bắt đầu.
+
+ĐỒNG BỘ GOOGLE SHEET: dashboard tự động đồng bộ dữ liệu hoa hồng lên Google Sheet mỗi ngày (cron ~9h
+sáng) và còn đồng bộ danh sách "người phụ trách" từ tab "PHỤ TRÁCH" của Sheet mỗi 10 phút — nên đổi
+người phụ trách 1 tài khoản thì sửa trực tiếp trên Sheet, dashboard sẽ tự cập nhật trong ít phút. Ngoài
+ra có thể bấm nút đồng bộ tay ngay trong tab "Hoa Hồng" nếu không muốn chờ cron.
+
+CẢNH BÁO EMAIL: hệ thống tự quét mỗi 10 phút, nếu phát hiện phiên live chạy liên tục quá ngưỡng giờ quy
+định (mặc định 23h) thì gửi email cảnh báo gộp, không gửi lặp lại cho cùng 1 phiên.
+
+Nếu câu hỏi nằm ngoài phạm vi dashboard này (ví dụ hỏi kiến thức Shopee nói chung không liên quan tới
+tính năng của app), hãy trả lời ngắn gọn nếu biết, nhưng nói rõ đây không phải tính năng của dashboard.
+Nếu không chắc câu trả lời, hãy nói thật là không chắc thay vì bịa.`;
+
+app.post("/api/assistant", async (req, res) => {
+    if (!GEMINI_API_KEY) {
+        return res.status(503).json({ success: false, error: "Trợ lý AI chưa được cấu hình (thiếu GEMINI_API_KEY trên server)" });
+    }
+    try {
+        const question = String(req.body?.question || "").trim();
+        if (!question) return res.status(400).json({ success: false, error: "Thiếu nội dung câu hỏi" });
+        if (question.length > 2000) return res.status(400).json({ success: false, error: "Câu hỏi quá dài" });
+
+        // history: mảng [{role:"user"|"model", text:"..."}] tuỳ chọn, để giữ ngữ cảnh hội thoại
+        // ngắn ở phía client — không lưu lại trên server.
+        const history = Array.isArray(req.body?.history) ? req.body.history.slice(-8) : [];
+
+        const contents = [
+            ...history
+                .filter(m => m && typeof m.text === "string" && (m.role === "user" || m.role === "model"))
+                .map(m => ({ role: m.role, parts: [{ text: m.text.slice(0, 2000) }] })),
+            { role: "user", parts: [{ text: question }] },
+        ];
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+        const geminiRes = await axios.post(url, {
+            system_instruction: { parts: [{ text: ASSISTANT_SYSTEM_PROMPT }] },
+            contents,
+            generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
+        }, { timeout: 20000 });
+
+        const answer = geminiRes.data?.candidates?.[0]?.content?.parts?.map(p => p.text).join("").trim();
+        if (!answer) {
+            const blockReason = geminiRes.data?.promptFeedback?.blockReason;
+            return res.status(502).json({ success: false, error: blockReason ? `Câu hỏi bị chặn (${blockReason})` : "Không nhận được phản hồi từ trợ lý AI" });
+        }
+        res.json({ success: true, answer });
+    } catch (err) {
+        console.error("Lỗi /api/assistant:", err.response?.data || err.message);
+        const geminiMsg = err.response?.data?.error?.message;
+        res.status(500).json({ success: false, error: geminiMsg || err.message });
     }
 });
 
