@@ -834,6 +834,13 @@
       box-shadow:9px 5px 0 -.5px #fff, 1px 12px 0 -.5px #fff;
     }
     .theme-switch:focus-visible { outline:2px solid var(--orange); outline-offset:2px; }
+    /* ── Mobile/tablet: đàn dê thành 1 hàng riêng dưới thanh đầu trang (bản sáng) ── */
+    .tet-goats-mobile { display:none; }
+    @media (max-width:1199px) {
+      :root[data-theme="light"] .tet-goats-mobile { display:flex; justify-content:center; overflow:hidden; padding-top:4px; background:var(--surface); }
+      :root[data-theme="light"] .tet-goats-mobile .tet-goats { display:flex; position:static; transform:none; }
+      .tet-goats-mobile .sg-rig-l, .tet-goats-mobile .sg-rig-r { display:none; }
+    }
   </style>
 </head>
 <body>
@@ -4463,6 +4470,7 @@
           {tab==="live" && <button className={`refresh-btn ${spinning?"spinning":""}`} onClick={()=>loadStats(true)}><IcoRefresh/> Làm mới</button>}
         </div>
       </header>
+      <div className="tet-goats-mobile"><TetGoats/></div>
 
       <div className="tabs">
         <button className={`tab-btn ${tab==="live"?"active":""}`} onClick={()=>setTab("live")}>
