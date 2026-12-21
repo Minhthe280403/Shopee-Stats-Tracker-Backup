@@ -658,6 +658,14 @@
     }
     :root[data-theme="light"] .tabs { background:#fbeaec; border-bottom-color:#efcfd4; }
     :root[data-theme="light"] .tab-btn.active { color:#7a1020; }
+      @media (max-width:600px) {
+      .header-right { justify-content:flex-end; gap:8px; }
+      .header-time { margin-right:auto; font-size:11px; }
+      .owner-table, .ot-cell { font-size:12.5px; }
+      .owner-table th { font-size:10.5px; }
+      .summary-card-label, .summary-card-sub { font-size:11px; }
+      .tet-banner-reopen { width:36px; height:36px; left:12px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); }
+    }
   </style>
 </head>
 <body>
