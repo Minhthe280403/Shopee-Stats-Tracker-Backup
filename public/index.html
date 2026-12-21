@@ -629,7 +629,7 @@
       box-shadow:0 14px 30px rgba(0,0,0,.45), 0 0 18px rgba(217,178,106,.16);
       font-family:"Great Vibes","Dancing Script",cursive; font-size:34px; line-height:1.3;
       z-index:-1; pointer-events:none;
-      transform-origin:50% -52px; animation:tetSway 6s ease-in-out infinite alternate;
+      transform-origin:50% -52px; animation:tetCoupletSway 6s ease-in-out infinite alternate;
     }
     .tet-couplet span {
       padding:0 8px; white-space:nowrap;
@@ -661,7 +661,7 @@
     }
     .tet-couplet.left { left:30px; }
     .tet-couplet.right { right:30px; animation-delay:-3s; }
-    @keyframes tetSway { from { transform:rotate(-1.2deg); } to { transform:rotate(1.2deg); } }
+    @keyframes tetCoupletSway { from { transform:rotate(-1.2deg); } to { transform:rotate(1.2deg); } }
     @media (max-width:1700px) {
       .tet-couplet { width:76px; font-size:24px; border-radius:22px; }
       .tet-couplet.left { left:8px; } .tet-couplet.right { right:8px; }
@@ -840,6 +840,12 @@
       :root[data-theme="light"] .tet-goats-mobile { display:flex; justify-content:center; overflow:hidden; padding-top:4px; background:var(--surface); }
       :root[data-theme="light"] .tet-goats-mobile .tet-goats { display:flex; position:static; transform:none; }
       .tet-goats-mobile .sg-rig-l, .tet-goats-mobile .sg-rig-r { display:none; }
+    }
+    /* ── Mobile: thu nhỏ chữ chạy, chặn iOS tự phóng chữ ── */
+    html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+    @media (max-width:600px) {
+      .tet-banner-track, .tet-banner-track span { font-size:12px !important; }
+      .tet-banner { padding-top:5px; padding-bottom:5px; }
     }
   </style>
 </head>
