@@ -3,7 +3,6 @@ import express from "express";
 import axios from "axios";
 import https from "https";
 import cron from "node-cron";
-import nodemailer from "nodemailer";
 import { initializeApp } from "firebase/app";
 import { getFirestore, collection, getDocs, getDocsFromServer, query, doc, setDoc, deleteDoc, where } from "firebase/firestore";
 import { fileURLToPath } from "url";
@@ -23,26 +22,6 @@ app.use(express.json());
 
 await connectLiveCartDb();
 
-// ── Cảnh báo email khi phiên live sắp chạm 24h ───────────────────────────────
-// Cần set các biến môi trường SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS,
-// ALERT_EMAIL_TO. Thiếu biến nào thì tính năng tự vô hiệu (chỉ log cảnh báo
-// 1 lần lúc khởi động), không làm sập server — giống cách xử lý MONGODB_URI.
-const LIVE_ALERT_HOURS = Number(process.env.LIVE_ALERT_HOURS || 23); // ngưỡng báo (giờ)
-const LIVE_ALERT_TO    = (process.env.ALERT_EMAIL_TO || "").split(",").map(s => s.trim()).filter(Boolean);
-
-let mailTransporter = null;
-if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && LIVE_ALERT_TO.length) {
-    mailTransporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT || 587),
-        secure: process.env.SMTP_SECURE === "1", // true nếu dùng port 465
-        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-    });
-    console.log(`✅ Cảnh báo live ${LIVE_ALERT_HOURS}h: đã cấu hình, gửi tới ${LIVE_ALERT_TO.join(", ")}`);
-} else {
-    console.warn("⚠️  Thiếu SMTP_HOST/SMTP_USER/SMTP_PASS/ALERT_EMAIL_TO — tính năng cảnh báo live sắp 24h sẽ không hoạt động");
-}
-
 // ── Trợ lý AI (chatbot hỗ trợ người dùng mới) ───────────────────────────────
 // Cần set GEMINI_API_KEY (lấy free tại https://aistudio.google.com/apikey).
 // Thiếu biến này thì route /api/assistant trả lỗi 503, không ảnh hưởng các
@@ -54,113 +33,6 @@ if (GEMINI_API_KEY) {
 } else {
     console.warn("⚠️  Thiếu GEMINI_API_KEY — tính năng trợ lý AI (chatbot) sẽ không hoạt động");
 }
-
-// key = `${accountKey}__${sessionId}` của các phiên ĐÃ gửi cảnh báo quá giờ —
-// chặn gửi trùng nhiều lần cho cùng 1 phiên. Chỉ ở trong RAM (mất khi restart
-// server), chấp nhận được vì trong trường hợp hiếm đó chỉ gửi lại tối đa 1 lần.
-const liveAlertSent = new Set();
-
-// alertKey -> {account, owner, title, startMs} của các phiên ĐANG live ở lần
-// quét TRƯỚC — dùng để so sánh với lần quét hiện tại, phát hiện phiên nào vừa
-// kết thúc (biến mất khỏi danh sách live) để báo "vừa xuống live". Cũng chỉ ở
-// RAM — sau khi restart server, lần quét đầu tiên sẽ không báo "vừa xuống live"
-// cho phiên nào (vì chưa có dữ liệu lần trước để so sánh), chỉ từ lần quét thứ 2 trở đi.
-let previousLiveMap = new Map();
-
-function fmtHM(ms) {
-    const h = Math.floor(ms / 3_600_000), m = Math.floor((ms % 3_600_000) / 60_000);
-    return `${h} giờ ${m} phút`;
-}
-
-async function checkLiveAlerts() {
-    if (!mailTransporter) return;
-
-    const accounts = await getAccountsFromFirestore();
-    const settled  = await runPool(accounts, fetchAccount, CONCURRENCY, statsBackoff);
-    const now      = Date.now();
-    const thresholdMs = LIVE_ALERT_HOURS * 3_600_000;
-
-    const currentLiveMap = new Map(); // alertKey -> info, các phiên ĐANG live ở lần quét này
-    const toAlert = []; // phiên vượt ngưỡng LIVE_ALERT_HOURS
-
-    for (const r of settled) {
-        if (!r || r.error) continue;
-        const owner = getOwner(r.key);
-        if (!owner) continue; // chưa có người phụ trách -> không báo
-        for (const s of r.sessions || []) {
-            if (s.status !== 1 || !s.startTime) continue; // chỉ xét phiên ĐANG live
-            const alertKey = `${r.key}__${s.sessionId || s.id || s.startTime}`;
-            const startMs = s.startTime < 1e12 ? s.startTime * 1000 : s.startTime;
-            const info = { account: r.key, owner, title: s.title || "Phiên live", startMs };
-            currentLiveMap.set(alertKey, info);
-
-            const elapsedMs = now - startMs;
-            if (elapsedMs >= thresholdMs && !liveAlertSent.has(alertKey)) {
-                toAlert.push({ ...info, elapsedMs });
-                liveAlertSent.add(alertKey);
-            }
-        }
-    }
-
-    // Dọn các key không còn đang live nữa (phiên đã kết thúc) để nếu tài khoản
-    // đó mở phiên MỚI sau này và lại chạm ngưỡng thì vẫn được báo lại.
-    for (const key of liveAlertSent) {
-        if (!currentLiveMap.has(key)) liveAlertSent.delete(key);
-    }
-
-    // Phiên nào có ở lần quét TRƯỚC nhưng không còn ở lần quét này -> vừa kết
-    // thúc live (rớt live/chủ động tắt live) giữa 2 lần quét (tối đa 10 phút trễ).
-    const justEnded = [];
-    for (const [key, info] of previousLiveMap) {
-        if (!currentLiveMap.has(key)) {
-            justEnded.push({ ...info, elapsedMs: now - info.startMs });
-        }
-    }
-    previousLiveMap = currentLiveMap;
-
-    if (!toAlert.length && !justEnded.length) return;
-
-    const sections = [];
-    if (toAlert.length) {
-        const rows = toAlert
-            .map(a => `• ${a.account}${a.owner ? ` (${a.owner})` : ""} — "${a.title}" — đã live ${fmtHM(a.elapsedMs)}`)
-            .join("\n");
-        sections.push(`⚠️ ${toAlert.length} tài khoản live liên tục quá ${LIVE_ALERT_HOURS} giờ:\n\n${rows}`);
-    }
-    if (justEnded.length) {
-        const rows = justEnded
-            .map(a => `• ${a.account}${a.owner ? ` (${a.owner})` : ""} — "${a.title}" — vừa xuống live, đã live được ${fmtHM(a.elapsedMs)}`)
-            .join("\n");
-        sections.push(`🔴 ${justEnded.length} tài khoản vừa xuống live:\n\n${rows}`);
-    }
-
-    const subjectParts = [];
-    if (toAlert.length) subjectParts.push(`${toAlert.length} quá ${LIVE_ALERT_HOURS}h`);
-    if (justEnded.length) subjectParts.push(`${justEnded.length} vừa xuống live`);
-
-    try {
-        await mailTransporter.sendMail({
-            from: process.env.SMTP_FROM || process.env.SMTP_USER,
-            to: LIVE_ALERT_TO.join(","),
-            subject: `⚠️ Cảnh báo live: ${subjectParts.join(", ")}`,
-            text: sections.join("\n\n──────────\n\n"),
-        });
-        console.log(`📧 Đã gửi mail: ${toAlert.length} quá giờ (${toAlert.map(a=>a.account).join(", ")}), ${justEnded.length} vừa xuống live (${justEnded.map(a=>a.account).join(", ")})`);
-    } catch (err) {
-        console.error("❌ Lỗi gửi mail cảnh báo live:", err.message);
-    }
-}
-
-// Quét mỗi 10 phút. Có thể đổi qua biến môi trường LIVE_ALERT_CRON (cú pháp cron).
-cron.schedule(process.env.LIVE_ALERT_CRON || "*/10 * * * *", () => {
-    checkLiveAlerts().catch(err => console.error("❌ Lỗi kiểm tra cảnh báo live:", err.message));
-}, { timezone: "Asia/Ho_Chi_Minh" });
-
-// Kích hoạt thủ công để test ngay — không cần chờ chu kỳ cron.
-app.get("/api/live-alerts/test", async (req, res) => {
-    try { await checkLiveAlerts(); res.json({ success: true }); }
-    catch (err) { res.status(500).json({ success: false, error: err.message }); }
-});
 
 // ── Người phụ trách (owner) theo từng tài khoản ──────────────────────────────
 // Nguồn THẬT là tab "PHỤ TRÁCH" trên Google Sheet (cột PHỤ TRÁCH + ACCOUNT) —
