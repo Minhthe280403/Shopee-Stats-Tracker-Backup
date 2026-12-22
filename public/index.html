@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shopee Creator Stats</title>
@@ -531,9 +533,23 @@
     @keyframes tetFall {
       0%   { transform:translateY(0) translateX(0) rotate(0deg) scale(0.6); opacity:0; }
       6%   { opacity:0.95; }
+      25%  { transform:translateY(27vh) translateX(calc(var(--drift,40px) * 0.18)) rotate(75deg) scale(0.92); }
       50%  { transform:translateY(57vh) translateX(calc(var(--drift,40px) * 0.5)) rotate(170deg) scale(1); }
+      75%  { transform:translateY(86vh) translateX(calc(var(--drift,40px) * 0.84)) rotate(255deg) scale(0.9); }
       90%  { opacity:0.85; }
       100% { transform:translateY(115vh) translateX(var(--drift,40px)) rotate(340deg) scale(0.85); opacity:0; }
+    }
+    /* Lì xì rơi kiểu "lắc lư" (như phong bao giấy rơi, không lộn vòng tròn
+       như cánh hoa) — chỉ nghiêng qua lại nhẹ, thực tế hơn là xoay tròn đều. */
+    .tet-petal.kind-lixi { animation-name:tetFallSwing; }
+    @keyframes tetFallSwing {
+      0%   { transform:translateY(0) translateX(0) rotate(-10deg) scale(0.7); opacity:0; }
+      6%   { opacity:0.95; }
+      25%  { transform:translateY(27vh) translateX(calc(var(--drift,40px) * 0.2)) rotate(12deg) scale(0.95); }
+      50%  { transform:translateY(57vh) translateX(calc(var(--drift,40px) * 0.5)) rotate(-12deg) scale(1); }
+      75%  { transform:translateY(86vh) translateX(calc(var(--drift,40px) * 0.8)) rotate(10deg) scale(0.95); }
+      90%  { opacity:0.85; }
+      100% { transform:translateY(115vh) translateX(var(--drift,40px)) rotate(-8deg) scale(0.85); opacity:0; }
     }
 
     /* Banner: bỏ thanh phẳng full-width cũ, thay bằng dải ruy-băng bo tròn nổi
@@ -576,7 +592,9 @@
     .tet-banner-close:hover { background:rgba(255,255,255,0.28); transform:rotate(90deg); }
     .tet-lantern-wrap { display:flex; align-items:center; gap:2px; pointer-events:none; }
     .tet-lantern { font-size:21px; display:inline-block; transform-origin:top center; animation:tetSway 3.1s ease-in-out infinite; filter:drop-shadow(0 0 6px rgba(255,180,60,0.65)) drop-shadow(0 3px 6px rgba(0,0,0,0.3)); }
-    .tet-lantern.d2 { animation-delay:-1.6s; }
+    .tet-lantern.d2 { animation-delay:-1.6s; margin-left:4px; }
+    .tet-coin { margin-left:8px; filter:drop-shadow(0 0 7px rgba(255,200,70,.8)); animation:tetCoinSpin 4s ease-in-out infinite; }
+    @keyframes tetCoinSpin { 0%,70%{transform:rotateY(0);} 100%{transform:rotateY(360deg);} }
     @keyframes tetSway { 0%,100%{transform:rotate(-9deg);} 50%{transform:rotate(9deg);} }
     @media (max-width:600px) {
       .tet-banner { margin:6px 8px 0; padding:7px 12px; font-size:11px; gap:7px; border-radius:11px; }
@@ -605,14 +623,29 @@
       position:absolute; top:0; left:-18px; width:230px; max-width:24vw;
       pointer-events:none; z-index:-1; opacity:0.9;
       filter:drop-shadow(0 8px 16px rgba(0,0,0,0.4));
-      transform:rotate(-4deg);
+      transform-origin:top center;
+      animation:tetBranchSwayLeft 4.2s ease-in-out infinite;
     }
     @media (max-width:1300px) { .tet-corner-branch { width:170px; } }
     @media (max-width:900px)  { .tet-corner-branch { display:none; } }
 
+    /* Rung lắc nhẹ như gió thổi — cành xoay quanh gốc (đỉnh ảnh, nơi "mọc"
+       ra từ mép trên trang) nên trông như đang đung đưa thật chứ không phải
+       trôi/dịch chuyển cả khối. Biên độ lệch nhau + lệch pha (delay) giữa 2
+       bên để không "ăn khớp" y hệt nhau, giống gió tự nhiên hơn. */
+    @keyframes tetBranchSwayLeft {
+      0%, 100% { transform:rotate(-4deg); }
+      50%      { transform:rotate(-9deg); }
+    }
+    @keyframes tetBranchSwayRight {
+      0%, 100% { transform:rotate(4deg) scaleX(-1); }
+      50%      { transform:rotate(9deg) scaleX(-1); }
+    }
+    
+
     /* Góc phải — lật ngang nhành đào góc trái (dùng chung ảnh, chỉ khác
        scaleX(-1) + đổi left→right) để 2 góc cân đối với nhau. */
-    .tet-corner-branch.right { left:auto; right:-18px; transform:rotate(4deg) scaleX(-1); }
+    .tet-corner-branch.right { left:auto; right:-18px; transform:rotate(4deg) scaleX(-1); animation-name:tetBranchSwayRight; animation-delay:-2.1s; animation-duration:3.7s; }
 
     /* Câu đối đỏ treo dây xuống từ 2 nhành đào góc — cùng cơ chế vị trí với
        .tet-corner-branch (nằm trong .tet-corner-wrap cao 0px, z-index âm nên
@@ -659,15 +692,15 @@
         linear-gradient(#d9b26a,#d9b26a) 50% 14px / 12px 4px no-repeat,
         repeating-linear-gradient(90deg,#c4232f 0 2px,#7c111b 2px 3px) 50% 100% / 12px 28px no-repeat;
     }
-    .tet-couplet.left { left:30px; }
-    .tet-couplet.right { right:30px; animation-delay:-3s; }
-    @keyframes tetCoupletSway { from { transform:rotate(-1.2deg); } to { transform:rotate(1.2deg); } }
+    .tet-couplet.left { left:30px; animation-duration:5.2s; }
+    .tet-couplet.right { right:30px; animation-delay:-3s; animation-duration:4.4s; }
+    @keyframes tetCoupletSway { from { transform:rotate(-3deg); } to { transform:rotate(3deg); } }
     @media (max-width:1700px) {
       .tet-couplet { width:76px; font-size:24px; border-radius:22px; }
       .tet-couplet.left { left:8px; } .tet-couplet.right { right:8px; }
     }
     @media (max-width:900px)  { .tet-couplet { display:none; } }
-    @media (prefers-reduced-motion:reduce) { .tet-couplet { animation:none; } }
+    
 
     /* Huy hiệu con giáp: thêm 1 vòng hào quang vàng nở-mờ dần chạy quanh viền
        (dùng ::before + keyframes riêng, không đụng nền/icon gốc) và 1 dải
@@ -847,6 +880,46 @@
       .tet-banner-track, .tet-banner-track span { font-size:12px !important; }
       .tet-banner { padding-top:5px; padding-bottom:5px; }
     }
+      /* ── Bé giật câu đối: mọi phần dùng chung chu kỳ 8s nên rung cùng nhịp ── */
+    .tet-pull { position:absolute; top:150px; z-index:-1; pointer-events:none; }
+    .tet-pull.left { left:30px; --d:1; } .tet-pull.right { right:30px; --d:-1; }
+    .tet-pull .tet-couplet { position:relative; top:0; animation:none; }
+    .tet-pull .tet-couplet::before { top:-76px; height:76px; }
+    .tet-puller { position:absolute; left:calc(50% - 78px); top:calc(100% + 10px); width:120px; height:170px; overflow:visible; transform-origin:58px 50%; }
+    .tet-puller.tet-parent { transform-origin:58px 166px; }
+    .tet-say { position:absolute; left:50%; top:calc(100% + 4px); translate:-50% 0; white-space:nowrap; padding:4px 10px; border-radius:12px; background:#fff4df; color:#7a1f2b; border:1px solid #d9b26a; font:700 12px/1.3 system-ui,sans-serif; transition:opacity .2s; opacity:0; z-index:1; }
+    .tet-pull.right .tet-puller { scale:-1 1; left:calc(50% - 42px); }
+    .tet-corner-branch, .tet-corner-branch.right { animation:none; }
+    .tet-corner-branch.right { scale:-1 1; }
+    .tet-petals { position:absolute; inset:0 0 auto 0; height:100vh; z-index:-1; }
+    .tet-petal { animation-name:tetFromBranch; }
+    .tet-petal.burst { animation:none; }
+    .tet-petals.go .tet-petal.burst { animation-name:tetBurst; animation-timing-function:ease-in; animation-iteration-count:1; animation-fill-mode:both; }
+    @keyframes tetFromBranch {
+      0% { transform:translate(0,0) rotate(0) scale(.6); opacity:0; } 6% { opacity:.95; } 85% { opacity:.85; }
+      100% { transform:translate(var(--drift),80vh) rotate(320deg); opacity:0; }
+    }
+    @keyframes tetBurst {
+      0% { transform:translate(0,0) rotate(0) scale(.6); opacity:0; } 5% { opacity:1; } 90% { opacity:.9; }
+      100% { transform:translate(var(--drift),75vh) rotate(300deg); opacity:0; }
+    }
+    @media (max-width:1700px) { .tet-pull.left { left:8px; } .tet-pull.right { right:8px; } }
+    @media (max-width:900px)  { .tet-pull, .tet-petals { display:none; } }
+      .tet-countdown { font-size:12px; font-weight:700; white-space:nowrap; padding:5px 10px; border-radius:99px; background:#5c1c25; color:#ffe3a1; border:1px solid #d9b26a; }
+    .tet-toast::before { content:""; position:absolute; left:-10%; right:-10%; top:-46px; height:54px; border-radius:50%; background:#d92b37; border-bottom:2px solid #e9c46a; opacity:.8; }
+    .tet-god { position:fixed; right:90px; bottom:12px; z-index:100000; pointer-events:none; text-align:center; animation:tetGod 9s ease-in-out both; }
+    .tet-god svg { display:block; margin:auto; }
+    .tet-god b { display:inline-block; padding:6px 14px; border-radius:14px; background:#fff4df; color:#7a1f2b; border:2px solid #d9b26a; }
+    .tet-god i { position:absolute; top:0; width:14px; height:14px; border-radius:50%; background:#ffd45e; border:2px solid #b8863a; opacity:0; animation:tetCoin 1.6s ease-in infinite; }
+    @keyframes tetGod { 0% { transform:translateY(110%); } 12%,85% { transform:translateY(0); } 100% { transform:translateY(110%); } }
+    @keyframes tetCoin { 0% { transform:translateY(20px) rotateY(0); opacity:1; } 100% { transform:translateY(170px) rotateY(720deg); opacity:0; } }
+    .tet-footer { max-width:1500px; margin:32px auto 0; padding:0 84px 10px; display:flex; justify-content:space-between; align-items:flex-end; gap:12px; border-bottom:0; }
+    .tet-footer .tet-tree { width:clamp(90px,15vw,230px); height:auto; flex-shrink:1; }
+    .tet-footer .tet-tree, .tet-footer .tet-feast { filter:url(#tet-real) saturate(.76) brightness(1.02) contrast(.95); }
+    .tet-footer .tet-tree.quat { width:clamp(70px,12vw,180px); }
+    .tet-footer .tet-feast { width:clamp(170px,24vw,360px); height:auto; }
+    @media (max-width:800px) { .tet-footer { padding:0 8px 10px; } .tet-footer .tet-tree.quat { display:none; } }
+    @media (max-width:700px) { .tet-countdown { display:none; } }
   </style>
 </head>
 <body>
@@ -1906,7 +1979,7 @@
             {ownerStats.map(r => {
               const missingList = missingCookieByOwner[r.owner] || [];
               return <tr key={r.owner} className={ownerFilter===r.owner?"sel":""}>
-              <td className="owner-name">{r.label}</td>
+              <td className="owner-name">{r.label}{r.live > 0 && r.label !== "(Chưa gán)" && r.live === Math.max(...ownerStats.filter(o => o.label !== "(Chưa gán)").map(o => o.live)) && <span title="Đang live nhiều nhất"> 👑</span>}</td>
               <td><button className="ot-cell" onClick={()=>pickOwnerCell(r.owner,"total")}>{r.total}</button></td>
               <td><button className="ot-cell green" onClick={()=>pickOwnerCell(r.owner,"live")}>{r.live}</button></td>
               <td><button className="ot-cell" onClick={()=>pickOwnerCell(r.owner,"notlive")}>{r.notlive}</button></td>
@@ -4150,6 +4223,7 @@
       if (fresh.length) {
         setToasts(prev => [...fresh, ...prev].slice(0, 20));
         setBurst(Date.now()); // bắn pháo hoa mỗi lần phát hiện đơn nổ mới
+        window.dispatchEvent(new CustomEvent("tet-order", { detail: fresh.reduce((n,t)=>n+t.deltaOrders,0) }));
         fresh.forEach(t => {
           // 7.5s: bật animation "văng ra" (toastOut); 8s (sau khi animation chạy
           // xong ~0.5s): xoá hẳn khỏi mảng toasts.
@@ -4167,10 +4241,11 @@
       {toasts.length > 0 && (
         <div style={{position:"fixed", top:16, right:16, zIndex:9999, display:"flex", flexDirection:"column", gap:10, maxWidth:300}}>
           {toasts.map(t => (
-            <div key={t.id} style={{
+            <div key={t.id} className="tet-toast" style={{
+              "--text":"#fff7e6", "--text-muted":"#f3cfa0", "--text-dim":"#f8e2bd", "--green":"#ffd86b",
               position:"relative", overflow:"hidden",
-              background:"linear-gradient(145deg, var(--surface3), var(--surface2))",
-              border:"1px solid var(--green)", borderRadius:12,
+              background:"linear-gradient(160deg, #c4232f, #7c111b)",
+              border:"1px solid #e9c46a", borderRadius:12,
               padding:"12px 14px 11px", fontSize:12.5, color:"var(--text)",
               animation: t.leaving
                 ? "toastOut .5s cubic-bezier(.36,0,.66,-0.56) forwards"
@@ -4183,7 +4258,7 @@
                   display:"flex", alignItems:"center", justifyContent:"center",
                   fontSize:15, boxShadow:"0 0 10px rgba(34,197,94,.6)",
                   animation:"toastPop .45s cubic-bezier(.34,1.56,.64,1)",
-                }}>🧨</div>
+                }}>🧧</div>
                 <div style={{fontWeight:800, color:"var(--green)", fontSize:12.5, letterSpacing:.2}}>ĐƠN NỔ RỒI CÁC CHÁU ƠI!</div>
               </div>
               <div style={{marginTop:7, fontWeight:800, fontSize:17, color:"var(--green)", textShadow:"0 0 14px rgba(34,197,94,.55)", position:"relative"}}>
@@ -4253,21 +4328,22 @@
   }
 
   function TetPetals() {
-    // Chỉ rơi ở 2 dải mép trái/phải (10% mỗi bên) — tránh rơi đè lên bảng số
-    // liệu ở giữa trang, chỉ còn đóng vai trò viền trang trí 2 bên.
+    // Hoa, lì xì xuất phát từ 2 cành đào ở góc. "burst" rơi đúng nhịp giật câu đối.
     const petals = useMemo(() => {
-      const kinds = ["mai","dao","mai","dao","lixi","mai","dao","sparkle"];
-      return Array.from({ length: 13 }, (_, i) => {
-        const onRight = Math.random() < 0.5;
-        const left = onRight ? 90 + Math.random() * 10 : Math.random() * 10;
+      const kinds = ["mai","dao","dao","lixi","dao","mai","sparkle"];
+      return Array.from({ length: 36 }, (_, i) => {
+        const right = i % 2 === 1;
+        const burst = i >= 16;
+        const inward = 10 + Math.random() * 60;
         return {
-          id: i,
-          left,
+          id: i, right, burst,
           kind: kinds[i % kinds.length],
-          size: 12 + Math.random() * 10,
-          duration: 13 + Math.random() * 14,
-          delay: -(Math.random() * 24),
-          drift: (Math.random() * 50 - 25).toFixed(0) + "px",
+          x: Math.random() * 100,
+          y: 25 + Math.random() * 60,
+          size: 12 + Math.random() * 9,
+          duration: burst ? 4.5 : 9 + Math.random() * 7,
+          delay: burst ? Math.random() * 0.5 : -(Math.random() * 16),
+          drift: (right ? -inward : inward).toFixed(0) + "px",
         };
       });
     }, []);
@@ -4276,10 +4352,10 @@
         {petals.map(p => (
           <span
             key={p.id}
-            className="tet-petal"
+            className={`tet-petal ${p.burst ? "burst" : ""}`}
             style={{
-              left: `${p.left}%`,
-              fontSize: p.size,
+              [p.right ? "right" : "left"]: p.x,
+              top: p.y,
               animationDuration: `${p.duration}s`,
               animationDelay: `${p.delay}s`,
               "--drift": p.drift,
@@ -4322,11 +4398,451 @@
 
   // 2 câu đối đỏ treo dây xuống từ 2 nhành đào góc trái/phải — nội dung theo
   // câu đối mẫu người dùng gửi ("Khai Xuân Nổ Đơn" / "Cả Năm Phát Tài").
-  function TetCoupletPair() {
+  function TetPuller({ parent }) {
+    const robe = parent ? "#1f6f5c" : "#c4232f";
+    const Leg = ({ n, c }) => <g><path data-p={"leg"+n} fill="none" stroke={c} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round"/><path data-p={"shoe"+n} d="M-5 -3 Q4 -7 11 0 Q12 4 6 4 L-5 4 Z" fill="#3a1a14" stroke="#d9b26a" strokeWidth=".8"/></g>;
+    const Arm = ({ n, c }) => <g><path data-p={"arm"+n} fill="none" stroke={c} strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round"/><circle data-p={"hand"+n} r="4.2" fill="#f4c29a"/></g>;
+    return (
+      <svg className={parent ? "tet-puller tet-parent" : "tet-puller"} viewBox="0 0 120 170" aria-hidden="true">
+        <ellipse data-p="shadow" cx="60" cy="166" rx="26" ry="4" fill="#000" opacity=".35"/>
+        <Leg n="1" c="#c9b08a"/><Arm n="1" c={parent ? "#124537" : "#8e121f"}/><Leg n="0" c="#f4e3c1"/>
+        <path data-p="robe" fill={robe} stroke="#f0c974" strokeWidth="1.3" strokeLinejoin="round"/>
+        <path data-p="trim" fill="none" stroke="#f0c974" strokeWidth="1" strokeDasharray="1 4" strokeLinecap="round"/>
+        <g data-p="head">
+          <circle cx="-12" cy="3" r="6" fill="#241412"/>
+          <circle r="15" fill="#f7cba4"/>
+          <path d="M-15 2 Q-18 -17 1 -16 Q14 -15 15 -5 Q4 -10 -3 -6 Q-6 6 -15 2Z" fill="#241412"/>
+          <path d="M-15 -8 Q-2 -25 15 -9 L13 -5 Q-1 -17 -14 -3Z" fill={parent ? "#14503f" : "#a9141f"} stroke="#f0c974"/>
+          <ellipse cx="6" cy="-1" rx="1.8" ry="2.4" fill="#241412"/><circle cx="6.6" cy="-2" r=".7" fill="#fff"/>
+          <circle data-p="blush" cx="7" cy="5" r="3" fill="#f08a8a" opacity=".6"/>
+          <path data-p="mouth" d="M8 8 Q11 10 14 7" fill="none" stroke="#a3342f" strokeWidth="1.5" strokeLinecap="round"/>
+        </g>
+        <Arm n="0" c={parent ? "#278a71" : "#d92b37"}/>
+      </svg>
+    );
+  }
+
+  function tetJoint(ax, ay, bx, by, l1, l2, bend) {
+    const d = Math.max(Math.abs(l1-l2)+0.1, Math.min(l1+l2-0.1, Math.hypot(bx-ax, by-ay)));
+    const a = Math.atan2(by-ay, bx-ax) + bend*Math.acos((l1*l1+d*d-l2*l2)/(2*l1*d));
+    return [ax+l1*Math.cos(a), ay+l1*Math.sin(a)];
+  }
+
+  // Một chu kỳ 16s: vào, chào, gãi đầu, giật trộm, bị bắt quả tang, ngại, bị véo tai lôi về.
+  function tetPose(t) {
+    const clamp = v => Math.max(0, Math.min(1, v));
+    const ease = (a, b) => { const x = clamp((t-a)/(b-a)); return x*x*(3-2*x); };
+    const span = (a, b) => ease(a, a+0.3) * (1-ease(b-0.3, b));
+    const tug = a => ease(a, a+0.28) * (1 - ease(a+0.5, a+0.85));
+    const out = t > 10.8;
+    const x = out ? -290*ease(10.9, 13.4) : -220*(1-ease(0, 2.2));
+    const walking = t < 2.2 || (t > 10.9 && t < 13.4);
+    const pinch = ease(9.2, 9.6);
+    const say = t > 2.3 && t < 3.8 ? "Chào bạn! 👋" : t > 4 && t < 5.4 ? "Ơ… dây gì đây ta?"
+      : t > 7.8 && t < 8.4 ? "Á!!!" : t > 8.4 && t < 9.7 ? "Lại nghịch nữa hả! 😤"
+      : t > 9.7 && t < 12 ? "Ui da! Con chừa rồi…" : "";
+    return {
+      x, walking, say, pinch, run: false, face: out ? -1 : 1,
+      k: Math.max(tug(6.1), tug(7.0)*1.15),
+      wave: span(2.2, 3.8), scratch: span(3.8, 5.5),
+      reach: ease(5.4, 5.9) * (1-ease(8.4, 8.8)),
+      shy: span(8.3, 9.4),
+      hop: t > 7.8 && t < 8.2 ? Math.sin((t-7.8)/0.4*Math.PI) : 0.3*pinch,
+      held: t > 5.9 && t < 8.5, dist: x + 290,
+    };
+  }
+
+  // Phụ huynh đứng phía ngoài bé 46px, chạy vào rồi dắt bé ra.
+  function tetParentPose(t, child) {
+    const k = Math.max(0, Math.min(1, (t-8)/1.2)), enter = k*k*(3-2*k);
+    const x = t < 9.2 ? -300 + (300-46)*enter : child.x - 46;
+    return {
+      parent: true, x, face: t > 10.7 ? -1 : 1, dist: x + 340,
+      walking: (t > 8 && t < 9.2) || child.walking && t > 10.9, run: t < 9.2,
+      pinch: child.pinch, k: 0, hop: 0, wave: 0, scratch: 0, reach: 0, shy: 0,
+    };
+  }
+
+  function tetDrawChild(svg, P, grab, t) {
+    const q = n => svg.querySelector(`[data-p="${n}"]`);
+    const set = (n, a) => { const e = q(n); for (const key in a) e.setAttribute(key, a[key]); };
+    const C = P.run ? 78 : 52, bob = P.walking ? Math.abs(Math.sin(P.dist/C*2*Math.PI))*3 : Math.sin(t*3)*0.6;
+    const hx = 58 - 11*P.k, hy = 122 - bob + 15*P.k - 5*P.reach*(1-P.k) - 18*P.hop;
+    const lean = -0.32*P.k + (P.run ? 0.3 : P.walking ? 0.08 : 0) + 0.1*P.shy;
+    const sx = hx + Math.sin(lean)*35, sy = hy - Math.cos(lean)*35;
+    const headX = sx + Math.sin(lean)*14 + 1, headY = sy - 16 + 3*P.shy;
+    [0,1].forEach(i => {
+      let fx = 58 + (i ? -9 : 9), fy = 162 - 18*P.hop;
+      if (P.walking) {
+        const ph = ((P.dist/C + i*0.5) % 1 + 1) % 1, u = (ph-0.5)*2;
+        fx = 58 + (ph < 0.5 ? C/4 - C*ph : -C/4 + C/2*u*u*(3-2*u));
+        if (ph >= 0.5) fy -= Math.sin(u*Math.PI)*(P.run ? 18 : 9);
+      }
+      const [kx, ky] = tetJoint(hx, hy, fx, fy, 21, 21, -1);
+      set("leg"+i, { d: `M${hx} ${hy} L${kx} ${ky} L${fx} ${fy}` });
+      set("shoe"+i, { transform: `translate(${fx} ${fy})` });
+      const swing = P.walking ? Math.sin(P.dist/C*2*Math.PI + i*Math.PI)*(P.run ? 1.2 : 0.6) : 0.1;
+      const rx = sx + Math.sin(swing)*30, ry = sy + Math.cos(swing)*30;
+      let ax = rx, ay = ry;
+      const to = (x, y, w) => { ax += (x-ax)*w; ay += (y-ay)*w; };
+      if (P.parent) {
+        if (i === 0) to(grab[0], grab[1], P.pinch);
+        else to(sx - 2, hy - 6, 1);
+      } else if (i === 0) {
+        to(sx + 24 + Math.sin(t*11)*8, sy - 24, P.wave);
+        to(headX - 8 + Math.sin(t*22)*3, headY - 14, P.scratch);
+      }
+      if (!P.parent) {
+        to(grab[0] - i*4, grab[1] + i*5, P.reach);
+        to(headX + 11 - i*5, headY + 4 + i*2, P.shy);
+        if (i === 0) to(headX - 7, headY + 3, P.pinch);
+      }
+      const [ex, ey] = tetJoint(sx, sy, ax, ay, 22, 22, 1);
+      set("arm"+i, { d: `M${sx} ${sy} L${ex} ${ey} L${ax} ${ay}` });
+      set("hand"+i, { cx: ax, cy: ay });
+    });
+    const sway = (P.walking ? Math.sin(P.dist/C*2*Math.PI)*4 : 0) - 5*P.k;
+    set("robe", { d: `M${sx-8} ${sy-3} Q${sx} ${sy-8} ${sx+8} ${sy-3} L${hx+11} ${hy} L${hx+15+sway} ${hy+22} Q${hx+sway} ${hy+27} ${hx-16+sway} ${hy+21} L${hx-11} ${hy}Z` });
+    set("trim", { d: `M${sx+3} ${sy} Q${hx+7} ${hy-10} ${hx+8+sway} ${hy+21}` });
+    set("head", { transform: `translate(${headX} ${headY}) rotate(${-14*P.reach + 18*P.k + 10*P.scratch + 16*P.shy - 8*P.wave - 18*(P.parent ? 0 : P.pinch)})` });
+    set("blush", { r: 3 + 2.5*P.shy, opacity: 0.6 + 0.35*P.shy });
+    set("mouth", { d: P.hop > 0 || P.scratch > 0.5 ? "M10 8 a2 2.5 0 1 0 .1 0" : P.shy > 0.5 ? "M8 9 Q10 7 12 9 T16 8" : P.k > 0.3 ? "M9 8 L14 8" : "M8 7 Q11 12 14 6" });
+    set("shadow", { cx: hx+2, rx: 26 - 9*P.hop });
+    return [headX - 7, headY + 3];
+  }
+
+
+  // Dáng đi của Thần Tài: chân bám đất, người nhún, áo/râu trễ nhịp, tay lấy đà rồi tung
+  function tgwPose(svg, ph, u, walking, bow) {
+    const set = (n, k, v) => svg.querySelector(`[data-p="${n}"]`).setAttribute(k, v);
+    const TAU = Math.PI*2, bob = walking ? 3.5*Math.cos(2*TAU*ph) : 0, hy = 192 + bob;
+    [0,1].forEach(i => {
+      const p = (ph + i*.5) % 1, hx = i ? 86 : 114;
+      let fx = hx + (i ? 6 : -6), fy = 282;
+      if (walking) {
+        if (p < .5) fx = 100 + 25 - 100*p;
+        else { const v = (p-.5)*2; fx = 75 + 50*v*v*(3-2*v); fy -= 18*Math.sin(Math.PI*v); }
+      }
+      const [kx, ky] = tetJoint(hx, hy, fx, fy, 48, 48, -1);
+      set("leg"+i, "d", `M${hx} ${hy}L${kx} ${ky}L${fx} ${fy}`);
+      set("boot"+i, "transform", `translate(${fx} ${fy}) rotate(${walking && p >= .5 ? 18*Math.sin(TAU*(p-.5)) : 0})`);
+    });
+    const ease = v => v*v*(3-2*v), mix = (a, b, k) => [a[0]+(b[0]-a[0])*ease(k), a[1]+(b[1]-a[1])*ease(k)];
+    const rest = [158,186], back = [112,184], up = [196,92];
+    const h = u < .4 ? mix(rest, back, u/.4) : u < .62 ? mix(back, up, (u-.4)/.22) : mix(up, rest, (u-.62)/.38);
+    const [ex, ey] = tetJoint(132, 130, h[0], h[1], 36, 34, 1);
+    set("arm", "d", `M132 130L${ex} ${ey}L${h[0]} ${h[1]}`);
+    set("hand", "transform", `translate(${h[0]} ${h[1]})`);
+    const lean = (walking ? 4 : 0) + 17*bow + (u > .4 && u < .7 ? 3 : 0);
+    set("torso", "transform", `translate(0 ${bob}) rotate(${lean} 100 195)`);
+    const sway = walking ? 9*Math.sin(TAU*ph - .9) : 0;
+    set("robe", "d", `M68 122Q100 104 134 122Q150 170 ${158+sway} 240Q${100+sway} 262 ${42+sway} 240Q52 170 68 122Z`);
+    set("hem", "d", `M${44+sway} 230Q${100+sway} 252 ${156+sway} 230`);
+    set("head", "transform", `rotate(${3*Math.sin(2*TAU*ph - .7) + 6*bow} 102 108)`);
+    set("beard", "transform", `rotate(${walking ? 5*Math.sin(2*TAU*ph - 1.4) : 0} 102 92)`);
+    set("wingL", "transform", `rotate(${9*Math.sin(2*TAU*ph - 1.8)} 72 48)`);
+    set("wingR", "transform", `rotate(${-9*Math.sin(2*TAU*ph - 1.8)} 132 48)`);
+    return h;
+  }
+
+  const TGW_CSS = `
+  body:has(.lx) .tgw{display:none}
+  .tgw{position:fixed;inset:0;z-index:100000;pointer-events:none;overflow:hidden}
+  .tgw canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+  .tgw-man{position:absolute;left:0;bottom:6px;width:220px;will-change:transform}
+  .tgw-man svg{display:block;width:220px;height:330px;overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+  .tgw-say{position:absolute;bottom:338px;left:50%;transform:translateX(-50%);width:max-content;max-width:260px;padding:10px 16px;border-radius:18px;background:#fff6dc;border:3px solid #e2a828;color:#8c0712;font-weight:800;font-size:15px;text-align:center}`;
+
+  function TetGodWalk({ msg, onDone }) {
+    const root = React.useRef(null), man = React.useRef(null), cv = React.useRef(null);
+    React.useEffect(() => {
+      const W = window.innerWidth, H = window.innerHeight, c = cv.current, g = c.getContext("2d");
+      c.width = W; c.height = H;
+      let audio, id, t0, last, lastThrow = 0, coins = [];
+      try { if (navigator.userActivation?.hasBeenActive) audio = new AudioContext(); } catch {}
+      const clink = () => {
+        if (!audio) return;
+        const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime;
+        o.type = "triangle"; o.frequency.value = 1800 + Math.random()*1400;
+        v.gain.setValueAtTime(.05, t); v.gain.exponentialRampToValueAtTime(.001, t + .18);
+        o.connect(v).connect(audio.destination); o.start(t); o.stop(t + .2);
+      };
+      const voice = window.speechSynthesis?.getVoices().find(v => v.lang.startsWith("vi"));
+      if (voice) { const u = new SpeechSynthesisUtterance(msg.replace("🎉", "")); u.voice = voice; u.lang = voice.lang; window.speechSynthesis.speak(u); }
+
+      const S = 1.1, SPEED = 115, mid = W/2 - 110, IN = (mid + 230)/SPEED, STAY = 3, END = IN + STAY + (W - mid + 40)/SPEED;
+      const svg = man.current.querySelector("svg");
+      let prevU = 0;
+      const tick = now => {
+        t0 = t0 || now; const t = (now - t0)/1000, dt = Math.min((now - (last || now))/1000, .04); last = now;
+        const stop = t > IN && t < IN + STAY;
+        const x = t < IN ? -230 + SPEED*t : stop ? mid : mid + SPEED*(t - IN - STAY);
+        man.current.style.transform = `translateX(${x}px)`;
+        const u = (t % 1.15)/1.15;
+        const h = tgwPose(svg, ((x + 230)/(100*S)) % 1, u, !stop, stop ? Math.sin(Math.PI*(t - IN)/STAY) : 0);
+        // xu chỉ bay ra đúng lúc bàn tay vung tới điểm thả
+        if (t < END && prevU < .55 && u >= .55) for (let i = 0; i < 16; i++)
+          coins.push({ x: x + h[0]*S, y: H - 6 - (300 - h[1])*S, vx: 60 + (Math.random() - .35)*480, vy: -220 - Math.random()*460, r: 7 + Math.random()*7, a: Math.random()*6, hit: 0 });
+        prevU = u;
+        g.clearRect(0, 0, W, H);
+        coins.forEach(k => {
+          k.vy += 1300*dt; k.x += k.vx*dt; k.y += k.vy*dt; k.a += 9*dt;
+          if (k.y > H - k.r - 4 && k.vy > 0) { k.y = H - k.r - 4; k.vy *= -.48; k.vx *= .72; if (k.hit++ < 1) clink(); }
+          g.save(); g.translate(k.x, k.y); g.scale(Math.max(Math.abs(Math.cos(k.a)), .15), 1);
+          const gr = g.createLinearGradient(-k.r, -k.r, k.r, k.r); gr.addColorStop(0, "#fff6b8"); gr.addColorStop(.5, "#f4bb2c"); gr.addColorStop(1, "#a96a08");
+          g.fillStyle = gr; g.beginPath(); g.arc(0, 0, k.r, 0, 7); g.fill(); g.strokeStyle = "#8a5207"; g.lineWidth = 1.5; g.stroke();
+          g.strokeRect(-k.r*.32, -k.r*.32, k.r*.64, k.r*.64); g.restore();
+        });
+        coins = coins.filter(k => k.hit < 4);
+        if (t < END + 1.5) id = requestAnimationFrame(tick); else onDone();
+      };
+      id = requestAnimationFrame(tick);
+      return () => { cancelAnimationFrame(id); audio?.close(); window.speechSynthesis?.cancel(); };
+    }, []);
+
+    return <div className="tgw" ref={root} aria-live="polite">
+      <style>{TGW_CSS}</style>
+      <canvas ref={cv}/>
+      <div className="tgw-man" ref={man}>
+        <div className="tgw-say">{msg}</div>
+        <svg viewBox="0 0 200 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="tgwR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#74030f"/><stop offset=".55" stopColor="#e0212d"/><stop offset="1" stopColor="#980814"/></linearGradient>
+            <linearGradient id="tgwG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff3b0"/><stop offset=".5" stopColor="#e9ab28"/><stop offset="1" stopColor="#8f5806"/></linearGradient>
+            <radialGradient id="tgwS" cx=".45" cy=".35" r=".75"><stop offset="0" stopColor="#ffdcbc"/><stop offset="1" stopColor="#d18c63"/></radialGradient>
+          </defs>
+          <ellipse cx="102" cy="292" rx="62" ry="7" fill="#000" opacity=".38"/>
+          {[1,0].map(i => <g key={i}>
+            <path data-p={"leg"+i} fill="none" stroke={i ? "#4d040b" : "#7d0913"} strokeWidth="21" strokeLinecap="round" strokeLinejoin="round"/>
+            <g data-p={"boot"+i}><path d="M-13-10H9Q28-6 30 6Q30 10 24 10H-13Z" fill="#171012" stroke="#d79c2c" strokeWidth="2"/><path d="M-13 9H27" stroke="#efe6d6" strokeWidth="4"/></g>
+          </g>)}
+          <g data-p="torso">
+            <path data-p="robe" fill="url(#tgwR)" stroke="url(#tgwG)" strokeWidth="4"/>
+            <path data-p="hem" fill="none" stroke="url(#tgwG)" strokeWidth="9" strokeDasharray="7 3"/>
+            <path d="M80 122L104 158L126 120M104 158V236" fill="none" stroke="url(#tgwG)" strokeWidth="5"/>
+            <circle cx="104" cy="152" r="13" fill="url(#tgwG)" stroke="#7a0b12" strokeWidth="2"/><text x="104" y="157" textAnchor="middle" fontSize="14" fontWeight="800" fill="#8d0712">福</text>
+            <path d="M57 180Q100 196 146 178L149 191Q100 212 54 193Z" fill="#2a1410" stroke="url(#tgwG)" strokeWidth="3"/>
+            <rect x="92" y="186" width="24" height="17" rx="4" fill="url(#tgwG)"/>
+            <path d="M72 128Q42 146 52 180L80 184" fill="none" stroke="#a80d19" strokeWidth="22" strokeLinecap="round"/>
+            <path d="M58 172Q64 198 92 196T124 168Q112 178 104 168Q92 156 80 168Q70 180 58 172Z" fill="url(#tgwG)" stroke="#83500a" strokeWidth="2"/>
+            <circle cx="80" cy="182" r="9" fill="url(#tgwS)"/>
+            <g data-p="head">
+              <circle cx="102" cy="74" r="33" fill="url(#tgwS)"/>
+              <circle cx="70" cy="78" r="7" fill="url(#tgwS)"/>
+              <ellipse cx="86" cy="83" rx="8" ry="5" fill="#e4705f" opacity=".5"/><ellipse cx="124" cy="83" rx="8" ry="5" fill="#e4705f" opacity=".5"/>
+              <path d="M84 70q7-7 14 0M112 70q7-7 14 0" fill="none" stroke="#331a10" strokeWidth="2.6" strokeLinecap="round"/>
+              <path d="M80 61q10-9 21-2M111 59q11-6 20 3" fill="none" stroke="#f4f1ea" strokeWidth="5" strokeLinecap="round"/>
+              <g data-p="beard"><path d="M76 90Q70 128 88 146Q92 162 106 176Q108 158 122 148Q138 126 130 88Q118 100 105 93Q92 100 76 90Z" fill="#f7f5f0" stroke="#cfc9bd"/><path d="M90 108q2 24 14 46M106 110q4 20 2 40M120 106q0 20-9 34" fill="none" stroke="#d5d0c5" strokeWidth="1.3"/></g>
+              <path d="M92 94Q105 112 120 93Q106 99 92 94Z" fill="#7d1616"/>
+              <path d="M106 86Q90 84 80 98Q96 98 106 91Q118 100 134 94Q122 84 106 86Z" fill="#fff" stroke="#d5d0c5"/>
+              <ellipse cx="106" cy="82" rx="8" ry="7" fill="#dc8f70"/>
+              <path data-p="wingL" d="M74 46Q44 30 20 44Q44 62 74 54Z" fill="url(#tgwG)" stroke="#83500a" strokeWidth="2"/>
+              <path data-p="wingR" d="M130 46Q160 30 184 44Q160 62 130 54Z" fill="url(#tgwG)" stroke="#83500a" strokeWidth="2"/>
+              <path d="M69 54Q66 8 102 8Q138 8 135 54Q102 40 69 54Z" fill="url(#tgwR)" stroke="url(#tgwG)" strokeWidth="4"/>
+              <circle cx="102" cy="30" r="9" fill="url(#tgwG)" stroke="#83500a" strokeWidth="2"/>
+            </g>
+            <path data-p="arm" fill="none" stroke="#c4131f" strokeWidth="21" strokeLinecap="round" strokeLinejoin="round"/>
+            <g data-p="hand"><circle r="13" fill="url(#tgwG)"/><circle r="9.5" fill="url(#tgwS)"/></g>
+          </g>
+        </svg>
+      </div>
+    </div>;
+  }
+
+  function TetHeaderExtras() {
+    const [god, setGod] = React.useState(null);
+    const days = Math.ceil((new Date(2027, 1, 6) - new Date().setHours(0,0,0,0)) / 864e5);
+    React.useEffect(() => {
+      const cheer = msg => {
+        setGod({ msg, key: Date.now() });
+      };
+      const onOrder = e => { if (e.detail > 0 && !document.querySelector(".lx")) cheer(`Nổ đơn! Thêm ${e.detail} đơn mới 🎉`); };
+      const onLixi = () => cheer("Chúc mừng phát tài, phát lộc! 🎉");
+      window.addEventListener("tet-order", onOrder);
+      window.addEventListener("tet-lixi", onLixi);
+      return () => { window.removeEventListener("tet-order", onOrder); window.removeEventListener("tet-lixi", onLixi); };
+    }, []);
     return (
       <>
-        <div className="tet-couplet left" aria-hidden="true"><span>Xuân</span><span>Sang</span><span>Đơn</span><span>Ngập</span><span>Lối</span><i>❀</i></div>
-        <div className="tet-couplet right" aria-hidden="true"><span>Tết</span><span>Đến</span><span>Lộc</span><span>Đầy</span><span>Nhà</span><i>❀</i></div>
+        <span className="tet-countdown">🧨 {days > 0 ? `Còn ${days} ngày đến Tết` : "Chúc mừng năm mới!"}</span>
+        {god && ReactDOM.createPortal(<TetGodWalk key={god.key} msg={god.msg} onDone={() => setGod(null)}/>, document.body)}
+      </>
+    );
+  }
+
+  // Cây kiểng Tết vẽ theo thủ tục; cùng seed thì luôn ra cùng một dáng.
+  function TetTree({ kind, seed }) {
+    return useMemo(() => {
+      let n = seed;
+      const rnd = (a=0, b=1) => { n = (n*16807) % 2147483647; return a + (n/2147483647)*(b-a); };
+      const id = `tt-${kind}-${seed}`, wood = [], deco = [];
+      const mai = kind === "mai", quat = kind === "quat";
+      const flower = (x, y, r, k) => deco.push(
+        <g key={"f"+k} transform={`translate(${x} ${y}) rotate(${rnd(0,72)}) scale(${r/10} ${r/10*rnd(.7,1)})`}>
+          {[0,72,144,216,288].map(a => <path key={a} d="M0 0C-7-3-9-11-3-11Q0-9 3-11C9-11 7-3 0 0Z" fill={`url(#${id}-petal)`} transform={`rotate(${a})`}/>)}
+          <circle r="2.2" fill={mai ? "#d9700b" : "#a3123c"}/><circle r=".9" fill="#ffe58a"/>
+        </g>);
+      const leaf = (x, y, len, c, k) => deco.push(<path key={"l"+k} d={`M0 0Q${len/2} ${-len/2.6} ${len} 0Q${len/2} ${len/2.6} 0 0Z`} fill={c} transform={`translate(${x} ${y}) rotate(${rnd(0,360)})`}/>);
+      let k = 0;
+      const branch = (x, y, ang, len, w, depth) => {
+        const x2 = x + Math.cos(ang)*len, y2 = y + Math.sin(ang)*len;
+        const cx = (x+x2)/2 + rnd(-.22,.22)*len, cy = (y+y2)/2 + rnd(-.22,.22)*len;
+        wood.push(<path key={k++} d={`M${x} ${y}Q${cx} ${cy} ${x2} ${y2}`} stroke={`url(#${id}-bark)`} strokeWidth={w} fill="none" strokeLinecap="round"/>);
+        if (depth < 3) for (let i=0; i<(depth ? 2 : 3); i++) {
+          const t = rnd(.25,1), px = x+(x2-x)*t + rnd(-7,7), py = y+(y2-y)*t + rnd(-7,7);
+          if (rnd() < .22) leaf(px, py, rnd(6,11), mai ? "#8fae3a" : "#6f9a45", k++);
+          if (rnd() < .2) deco.push(<circle key={"b"+k++} cx={px} cy={py} r={rnd(1.8,3)} fill={mai ? "#c7b62c" : "#d84a72"}/>);
+          else flower(px, py, rnd(5,8.5), k++);
+        }
+        if (depth > 0) [-1, 1, rnd(-.3,.3)].forEach(d =>
+          branch(x2, y2, ang*.9 + (-Math.PI/2)*.1 + d*rnd(.7,1.1), len*rnd(.7,.88), w*.62, depth-1));
+      };
+      if (quat) {
+        wood.push(<path key="t" d="M100 196 C96 170 106 150 100 70" stroke={`url(#${id}-bark)`} strokeWidth="8" fill="none"/>);
+        const spot = () => { const t = Math.sqrt(rnd()), y = 26 + t*150, half = 12 + 62*Math.sin(Math.min(1,t*.95)*Math.PI*.72); return [100 + rnd(-half,half), y]; };
+        const greens = ["#1f4d22","#2c6b2b","#3d8434","#58a03f"];
+        for (let i=0; i<520; i++) { const [x,y] = spot(); leaf(x, y, rnd(7,13), greens[Math.min(3, Math.floor(i/130))], i); }
+        for (let i=0; i<64; i++) { const [x,y] = spot(); const r = rnd(3.2,5.6);
+          deco.push(<g key={"q"+i}><circle cx={x} cy={y} r={r} fill={`url(#${id}-fruit)`}/><circle cx={x-r*.35} cy={y-r*.35} r={r*.22} fill="#fff" opacity=".2"/></g>); }
+      } else {
+        branch(100, 196, -Math.PI/2 + (mai ? -.12 : .12), 60, 12, 3);
+      }
+      return (
+        <svg className={`tet-tree ${kind}`} viewBox="-30 0 260 260">
+          <defs>
+            <linearGradient id={`${id}-bark`} gradientUnits="userSpaceOnUse" x1="80" x2="130" y1="0" y2="0"><stop offset="0" stopColor="#8a6248"/><stop offset="1" stopColor={mai ? "#5a3d29" : "#4a2a26"}/></linearGradient>
+            <radialGradient id={`${id}-petal`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="11"><stop offset=".15" stopColor={mai ? "#f2a900" : "#e0447a"}/><stop offset=".6" stopColor={mai ? "#ffd92e" : "#ff8fb1"}/><stop offset="1" stopColor={mai ? "#fff27a" : "#ffd3df"}/></radialGradient>
+            <radialGradient id={`${id}-fruit`} cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#ffe08a"/><stop offset=".5" stopColor="#f8960f"/><stop offset="1" stopColor="#b4500a"/></radialGradient>
+            <linearGradient id={`${id}-pot`} x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor={quat ? "#0c2c55" : "#4d0a10"}/><stop offset=".35" stopColor={quat ? "#3f7fc4" : "#c9303a"}/><stop offset="1" stopColor={quat ? "#0a2242" : "#3c070c"}/></linearGradient>
+          </defs>
+          <ellipse cx="100" cy="253" rx="70" ry="6" fill="#000" opacity=".35"/>
+          {wood}{deco}
+          <path d="M56 194 H144 C150 214 134 238 126 240 H74 C66 238 50 214 56 194Z" fill={`url(#${id}-pot)`}/>
+          <rect x="52" y="188" width="96" height="9" rx="4" fill={`url(#${id}-pot)`} stroke="#e9c46a" strokeWidth="1.2"/>
+          <path d="M59 205 H141 M67 231 H133" stroke="#e9c46a" strokeWidth="1.5" fill="none"/>
+          <circle cx="100" cy="218" r="10" fill="#f0c974"/><text x="100" y="222" textAnchor="middle" fontSize="12" fontWeight="700" fill="#8e1a22">{mai ? "福" : quat ? "祿" : "壽"}</text>
+          <path d="M68 240 H132 L136 246 H64Z M70 246 h8 l-3 8 h-8Z M122 246 h8 l3 8 h-8Z" fill="#5a3218"/>
+        </svg>
+      );
+    }, [kind, seed]);
+  }
+
+  function TetFooter() {
+    return (
+      <div className="tet-footer" aria-hidden="true">
+        <svg width="0" height="0" style={{position:"absolute"}}>
+          <filter id="tet-real" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="wave"/>
+            <feDisplacementMap in="SourceGraphic" in2="wave" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+            <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="9"/>
+            <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .3 0 0 0 -.11"/>
+            <feComposite in2="shape" operator="in" result="grain"/>
+            <feMerge><feMergeNode in="shape"/><feMergeNode in="grain"/></feMerge>
+          </filter>
+        </svg>
+        <TetTree kind="mai" seed={20}/>
+        <TetTree kind="quat" seed={7}/>
+        <svg className="tet-feast" viewBox="100 24 228 106">
+          <defs>
+              <radialGradient id="tfPomelo" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#f4f7a0"/><stop offset=".55" stopColor="#b9cf3f"/><stop offset="1" stopColor="#5f7d1c"/></radialGradient>
+              <radialGradient id="tfOrange" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#ffd27a"/><stop offset=".55" stopColor="#f58a12"/><stop offset="1" stopColor="#a84a05"/></radialGradient>
+              <radialGradient id="tfPersimmon" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#ff9a6b"/><stop offset=".55" stopColor="#e2481f"/><stop offset="1" stopColor="#8c1f0c"/></radialGradient>
+              <linearGradient id="tfGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe59a"/><stop offset="1" stopColor="#b97f1f"/></linearGradient>
+              <linearGradient id="tfBanana" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e6e35a"/><stop offset="1" stopColor="#6f9a24"/></linearGradient>
+              <linearGradient id="tfLeaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4f8f3a"/><stop offset="1" stopColor="#24551f"/></linearGradient>
+              <linearGradient id="tfLeafTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#79b355"/><stop offset="1" stopColor="#3f7a30"/></linearGradient>
+          </defs>
+          {/* Bánh chưng: khối lá dong buộc lạt, một chiếc dựng phía sau */}
+          <g transform="translate(108 56)">
+            <ellipse cx="46" cy="68" rx="50" ry="6" fill="#000" opacity=".3"/>
+            {[[30,0,.82],[0,22,1]].map(([x,y,k])=><g key={x} transform={`translate(${x} ${y}) scale(${k})`}>
+              <path d="M2 14 L16 3 H66 L52 14Z" fill="url(#tfLeafTop)"/>
+              <path d="M52 14 L66 3 V35 L52 48Z" fill="#1f4a1c"/>
+              <rect x="2" y="14" width="50" height="34" rx="2" fill="url(#tfLeaf)"/>
+              <path d="M6 18 L24 44 M14 16 L40 46 M30 16 L49 38" stroke="#8fc46a" strokeWidth=".7" opacity=".45"/>
+              <path d="M18 14 V48 M36 14 V48 M2 25 H52 M2 37 H52 M18 14 L32 3 M36 14 L50 3 M52 25 L66 14 M52 37 L66 26" stroke="#e9d9a0" strokeWidth="1.8" fill="none"/>
+              <path d="M2 14 H52 V48 M52 14 L66 3" stroke="#10300f" strokeWidth=".8" fill="none"/>
+            </g>)}
+            <path d="M21 39 l10 10 -10 10 -10 -10Z" fill="#c4232f" stroke="#f0c974" strokeWidth="1.2"/>
+            <text x="21" y="52.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="#ffe08a">福</text>
+          </g>
+        </svg>
+        <TetTree kind="quat" seed={31}/>
+        <TetTree kind="dao" seed={11}/>
+      </div>
+    );
+  }
+
+  function TetCoupletPair() {
+    React.useEffect(() => {
+      const sides = [...document.querySelectorAll(".tet-pull")].map((el, i) => ({
+        d: i ? -1 : 1, c: el.querySelector(".tet-couplet"), svg: el.querySelector(".tet-puller"), mom: el.querySelector(".tet-parent"), say: el.querySelector(".tet-say"),
+      }));
+      const branches = [...document.querySelectorAll(".tet-corner-branch")];
+      const petals = document.querySelector(".tet-petals");
+      const rope = { y:0, vy:0, a:0, va:0 }, twig = { a:0, va:0 };
+      let raf, last = performance.now(), clock = 0, tugs = 0;
+      const step = (now) => {
+        const dt = Math.min(0.033, (now-last)/1000); last = now; clock += dt;
+        const t = clock % 16, P = tetPose(t);
+        const n = t > 7 && t < 7.8 ? 2 : t > 6.1 && t < 6.9 ? 1 : 0;
+        if (n && n !== tugs) {
+          twig.va -= 55*n;
+          if (petals) { petals.classList.remove("go"); void petals.offsetWidth; petals.classList.add("go"); }
+        }
+        tugs = n;
+        // Lò xo có giảm chấn: đang nắm thì bị kéo theo tay, buông ra thì tự lắc rồi lặng dần.
+        const ty = P.held ? 22*P.k : 0, ta = P.held ? 4.5*P.k : Math.sin(clock*1.3)*1.2;
+        rope.vy += ((ty-rope.y)*(P.held?220:120) - rope.vy*(P.held?20:5))*dt; rope.y += rope.vy*dt;
+        rope.va += ((ta-rope.a)*(P.held?90:14) - rope.va*(P.held?12:1.1))*dt; rope.a += rope.va*dt;
+        twig.va += (-twig.a*130 - twig.va*4)*dt; twig.a += twig.va*dt;
+        sides.forEach(({ d, c, svg, mom, say }) => {
+          say.textContent = P.say; say.style.opacity = P.say ? 1 : 0;
+          say.style.transform = `translateX(${d*P.x}px)`;
+          c.style.transform = `translateY(${rope.y}px) rotate(${d*rope.a}deg)`;
+          const len = c.offsetHeight + 98, rad = rope.a*Math.PI/180;
+          // Vị trí tua trong hệ toạ độ SVG của bé (đã tính lật bên phải qua CSS).
+          const grab = [78 - Math.sin(rad)*len - P.x, 36 + rope.y];
+          const local = P.face < 0 ? [116 - grab[0], grab[1]] : grab;
+          const ear = tetDrawChild(svg, P, local, clock);
+          svg.style.transform = `translateX(${P.x}px)` + (P.face < 0 ? " scaleX(-1)" : "");
+          const M = tetParentPose(t, P), S = 1.25;
+          const ex = (P.face < 0 ? 116 - ear[0] : ear[0]) + P.x;
+          const mx = 58 + (ex - 58 - M.x)/S;
+          tetDrawChild(mom, M, [M.face < 0 ? 116 - mx : mx, 165 - (165 - ear[1])/S], clock);
+          mom.style.transform = `translateX(${M.x}px) scale(${M.face*S}, ${S})`;
+        });
+        branches.forEach(b => { b.style.transform = `rotate(${-5 + twig.a + Math.sin(clock*1.6)*1.5}deg)`; });
+        raf = requestAnimationFrame(step);
+      };
+      // Rê chuột lại gần lúc bé đang giật trộm thì bị bắt quả tang ngay.
+      const catchHim = (e) => {
+        const t = clock % 16;
+        if (t < 5.9 || t > 7.8) return;
+        const near = sides.some(({ svg }) => {
+          const r = svg.getBoundingClientRect();
+          return Math.hypot(e.clientX - (r.left+r.width/2), e.clientY - (r.top+r.height/2)) < 120;
+        });
+        if (near) clock += 7.81 - t;
+      };
+      window.addEventListener("mousemove", catchHim);
+      raf = requestAnimationFrame(step);
+      return () => { cancelAnimationFrame(raf); window.removeEventListener("mousemove", catchHim); };
+    }, []);
+    return (
+      <>
+        <div className="tet-pull left" aria-hidden="true">
+          <div className="tet-couplet"><span>Xuân</span><span>Sang</span><span>Đơn</span><span>Ngập</span><span>Lối</span><i>❀</i></div>
+          <TetPuller/>
+          <TetPuller parent/>
+          <b className="tet-say"/>
+        </div>
+        <div className="tet-pull right" aria-hidden="true">
+          <div className="tet-couplet"><span>Tết</span><span>Đến</span><span>Lộc</span><span>Đầy</span><span>Nhà</span><i>❀</i></div>
+          <TetPuller/>
+          <TetPuller parent/>
+          <b className="tet-say"/>
+        </div>
       </>
     );
   }
@@ -4389,11 +4905,23 @@
     return (
       <div className="tet-banner">
         <img className="tet-banner-flower" src={TET_ICON_IMG} alt="" aria-hidden="true"/>
-        <span className="tet-lantern-wrap">
-          <span className="tet-lantern">🏮</span>
-          <span className="tet-lantern d2" style={{marginLeft:4}}>🏮</span>
+        <span className="tet-lantern-wrap" aria-hidden="true">
+          {[0,1].map(i => <svg key={i} className={`tet-lantern ${i ? "d2" : ""}`} viewBox="0 0 40 60" width="23" height="35">
+            <defs><radialGradient id={`hdL${i}`} cx=".5" cy=".45" r=".6"><stop offset="0" stopColor="#ffb347"/><stop offset=".45" stopColor="#ee2a2f"/><stop offset="1" stopColor="#8d0614"/></radialGradient></defs>
+            <path d="M20 0V9" stroke="#f3c65f" strokeWidth="2"/>
+            <ellipse cx="20" cy="27" rx="18" ry="16" fill={`url(#hdL${i})`} stroke="#f3c65f" strokeWidth="1"/>
+            <path d="M20 11C6 18 6 36 20 43C34 36 34 18 20 11M20 11V43" fill="none" stroke="#ffd978" strokeOpacity=".7" strokeWidth="1"/>
+            <path d="M12 8h16v5H12zM12 41h16v5H12z" fill="#f3c65f"/>
+            <circle cx="20" cy="49" r="3" fill="#f3c65f"/>
+            <path d="M17 51l-2 9M20 51v9M23 51l2 9" stroke="#ffd978" strokeWidth="1.6"/>
+          </svg>)}
+          <svg className="tet-coin" viewBox="0 0 40 40" width="28" height="28">
+            <circle cx="20" cy="20" r="18" fill="#f2bd3c" stroke="#fff1b0" strokeWidth="2"/>
+            <circle cx="20" cy="20" r="13.5" fill="none" stroke="#a96a0c" strokeWidth="1.2"/>
+            <rect x="14.5" y="14.5" width="11" height="11" fill="#8d0614" stroke="#a96a0c" strokeWidth="1.5"/>
+            <path d="M20 8.5v3M20 28.500v3M8.5 20h3M28.5 20h3" stroke="#8a5207" strokeWidth="2.4" strokeLinecap="round"/>
+          </svg>
         </span>
-        <span className="tet-banner-icon">🎆</span>
         <div className="tet-banner-marquee">
           <span className="tet-banner-track">
             🐐 <span className="tet-gold-text">Chúc Mừng Năm Mới Đinh Mùi 2027</span> 🐐 &nbsp;&nbsp;•&nbsp;&nbsp; <span className="tet-gold-text">An Khang Thịnh Vượng — Vạn Sự Như Ý</span> 🌸 &nbsp;&nbsp;•&nbsp;&nbsp; Kính chúc cả team một năm mới bội thu, chốt đơn ầm ầm 🧧✨
@@ -4404,6 +4932,141 @@
         <button className="tet-banner-close" onClick={dismiss} title="Đóng">✕</button>
       </div>
     );
+  }
+
+  /* ── LÌ XÌ TỔNG DOANH THU: hiện mỗi lần vào/tải lại trang ── */
+  const LX_CSS = `
+  .lx{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#12060a;color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+  .lx-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:24px 16px;background:radial-gradient(ellipse at 50% 25%,#4a0d16,transparent 65%)}
+  .lx-in>*{flex-shrink:0}.lx-in>:first-child{margin-top:auto}.lx-in>:last-child{margin-bottom:auto}
+  .lx-live{font-weight:800;font-size:15px}.lx-live::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:#ff2d46;box-shadow:0 0 12px #ff2d46;animation:lxBlink 1s infinite}
+  .lx-money{font:400 clamp(44px,11vw,150px)/1.35 Anton,Impact,sans-serif;color:#ffd35a;text-shadow:0 5px 0 #c4142a;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .lx-board{width:min(640px,100%);margin:18px 0}
+  .lx-row{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:center;margin:10px 0;font-weight:700;font-size:14px}
+  .lx-bar{height:16px;background:rgba(255,255,255,.08)}
+  .lx-bar i{display:block;height:100%;background:linear-gradient(90deg,#c4142a,#ffd35a);transform-origin:left;animation:lxGrow 1.2s .3s both cubic-bezier(.2,.8,.2,1)}
+  .lx-go{border:0;padding:12px 36px;background:#ffd35a;color:#3a0008;font:800 15px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+  .lx-half{position:absolute;left:0;right:0;background:#d3122b;display:flex;justify-content:center;transition:transform .7s cubic-bezier(.7,0,.2,1)}
+  .lx-half.top{top:0;height:calc(50% + 14px);align-items:flex-end;padding-bottom:70px;box-sizing:border-box;clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),95% 100%,90% calc(100% - 28px),85% 100%,80% calc(100% - 28px),75% 100%,70% calc(100% - 28px),65% 100%,60% calc(100% - 28px),55% 100%,50% calc(100% - 28px),45% 100%,40% calc(100% - 28px),35% 100%,30% calc(100% - 28px),25% 100%,20% calc(100% - 28px),15% 100%,10% calc(100% - 28px),5% 100%,0 calc(100% - 28px))}
+  .lx-half.bot{bottom:0;height:50%;background:#b10c22;align-items:flex-start;padding-top:80px;box-sizing:border-box}
+  .lx-big{font:400 clamp(64px,17vw,230px)/1.25 Anton,Impact,sans-serif;color:#ffd35a;text-align:center;white-space:nowrap;transform:rotate(-4deg);text-shadow:0 7px 0 #7a0012}
+  .lx-note{font-weight:800;font-size:clamp(14px,2.2vw,22px);text-align:center;padding:0 16px}
+  .lx-track{position:absolute;left:24px;right:24px;top:50%;height:96px;margin-top:-48px}
+  .lx-track::before{content:"";position:absolute;left:0;right:0;top:47px;border-top:3px dashed #ffd35a}
+  .lx-grab{position:absolute;top:0;width:96px;height:96px;padding:8px;box-sizing:border-box;border-radius:50%;border:4px solid #ffd35a;background:#7a0012;cursor:grab;touch-action:none;box-shadow:0 0 30px rgba(255,211,90,.7)}
+  .lx-grab img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+  .lx-skip{position:absolute;right:16px;top:14px;background:none;border:0;color:#ffe7b0;font-weight:700;cursor:pointer}
+  .lx.open .top{transform:translateY(-105%)}.lx.open .bot{transform:translateY(105%)}
+  .lx.open .lx-track,.lx.open .lx-skip{display:none}
+  .lx-half.top{height:50%;clip-path:none;padding-bottom:62px;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,#f0303f,#c80f28 45%,#7c0316)}
+  .lx-half.bot{overflow:hidden;background:radial-gradient(ellipse at 50% 0,#c50e27,#8d0519 55%,#52000d)}
+  .lx-half::before{content:"";position:absolute;inset:0;opacity:.2;background:radial-gradient(circle at 50% 100%,transparent 15px,#ffd776 16px,transparent 17px,transparent 22px,#ffd776 23px,transparent 24px) 0 0/48px 26px}
+  .lx-half.top::before{-webkit-mask:linear-gradient(transparent 35%,#000);mask:linear-gradient(transparent 35%,#000)}
+  .lx-half.bot::before{-webkit-mask:linear-gradient(transparent 35%,#000);mask:linear-gradient(transparent 35%,#000)}
+  .lx-half::after{content:"";position:absolute;left:18px;right:18px;border:2px solid #e9bd62;box-shadow:inset 0 0 0 5px transparent,inset 0 0 0 6px rgba(255,220,140,.45);pointer-events:none}
+  .lx-half.top::after{top:18px;bottom:0;border-bottom:0;border-radius:26px 26px 0 0}
+  .lx-half.bot::after{top:0;bottom:18px;border-top:0;border-radius:0 0 26px 26px}
+  .lx-rays{position:absolute;left:50%;top:62%;width:150vw;height:150vw;margin:-75vw 0 0 -75vw;background:repeating-conic-gradient(rgba(255,215,120,.1) 0 6deg,transparent 6deg 15deg);-webkit-mask:radial-gradient(closest-side,#000,transparent 75%);mask:radial-gradient(closest-side,#000,transparent 75%);animation:lxSpin 60s linear infinite}
+  .lx-hero{position:relative;text-align:center}
+  .lx-kick{display:inline-block;padding:7px 22px;border:1.5px solid #e9bd62;border-radius:30px;background:rgba(80,0,12,.45);color:#ffe4a3;font-weight:800;font-size:clamp(12px,1.5vw,17px);letter-spacing:.18em}
+  .lx-big{font-size:clamp(56px,min(17vw,20vh),230px);transform:none;text-shadow:none;background:linear-gradient(105deg,#e9a93a 20%,#fff3b8 40%,#ffd35a 50%,#fffbe0 60%,#d99425 80%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #a8660f) drop-shadow(0 7px 0 #62000f) drop-shadow(0 18px 24px rgba(0,0,0,.4));animation:lxFoil 4s ease-in-out infinite}
+  .lx-cta{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px}
+  .lx-note{padding:13px 30px;border-radius:40px;border:2px solid #e9bd62;background:linear-gradient(#a50c22,#6d0013);color:#fff0c4;box-shadow:0 10px 26px rgba(0,0,0,.35);font-size:clamp(14px,1.6vw,19px)}
+  .lx-note i{font-style:normal;animation:lxBlink 1.2s infinite}.lx-note i:nth-child(2){animation-delay:.2s}.lx-note i:nth-child(3){animation-delay:.4s}
+  .lx-chip{color:#ffd9a0;font-weight:700;font-size:14px}
+  .lx-track::before{top:35px;height:26px;border:0;border-radius:13px;background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(130,60,0,.55) 14px 18px) 0 50%/100% 3px no-repeat,linear-gradient(#fff3bd,#e9b13f 50%,#a66a12);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .lx-grab{width:112px;height:112px;top:-8px;padding:5px;border:0;background:linear-gradient(135deg,#fff6c4,#d99a2b 50%,#ffe58f);box-shadow:0 0 0 6px rgba(255,215,120,.25),0 12px 30px rgba(0,0,0,.45),0 0 40px rgba(255,205,90,.7)}
+  .lx-grab img{border-radius:50%;object-fit:cover;background:#8d0519}
+  .lx-skip{z-index:1;right:38px;top:36px}
+  .lx-kick{margin-bottom:6px}
+  @media (max-height:520px){.lx-kick{display:none}}
+  @keyframes lxFoil{0%,30%{background-position:100% 0}75%,100%{background-position:0 0}}
+  @keyframes lxSpin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.lx-rays,.lx-big,.lx-note i{animation:none}}
+  @keyframes lxBlink{50%{opacity:.3}}@keyframes lxGrow{from{transform:scaleX(0)}}
+  @media (prefers-reduced-motion:reduce){.lx-half{transition:none}.lx-bar i,.lx-live::before{animation:none}}`;
+
+  function LiXiTotal({ data }) {
+    const [show, setShow] = useState(true);
+    const [open, setOpen] = useState(false);
+    const [pull, setPull] = useState(0);
+    const [shown, setShown] = useState(0);
+    const drag = useRef(null);
+
+    const okAccs = data.filter(a => !a.error);
+    const failed = data.length - okAccs.length;
+    const liveRows = okAccs.map(a => {
+      const live = (a.sessions || []).filter(x => x.status === 1);
+      return { owner: a.owner || "Chưa gán", n: live.length, sales: sumField(live, "confirmedSales") };
+    }).filter(r => r.n);
+    const total = sumField(liveRows, "sales");
+    const byOwner = Object.entries(liveRows.reduce((m, r) => ({ ...m, [r.owner]: (m[r.owner] || 0) + r.sales }), {})).sort((x, y) => y[1] - x[1]);
+
+    useEffect(() => {
+      if (!open) return;
+      let id, t0;
+      const tick = t => {
+        t0 = t0 || t;
+        const k = Math.min((t - t0) / 1600, 1);
+        setShown(Math.round(total * (1 - Math.pow(1 - k, 3))));
+        if (k < 1) id = requestAnimationFrame(tick);
+      };
+      id = requestAnimationFrame(tick);
+      return () => cancelAnimationFrame(id);
+    }, [open, total]);
+
+    useEffect(() => {
+      if (!show) return;
+      const esc = e => e.key === "Escape" && setShow(false);
+      window.addEventListener("keydown", esc);
+      document.documentElement.style.overflow = "hidden";
+      return () => { window.removeEventListener("keydown", esc); document.documentElement.style.overflow = ""; };
+    }, [show]);
+
+    if (!show) return null;
+    const down = e => {
+      drag.current = { x: e.clientX, moved: false };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    };
+    const move = e => {
+      if (!drag.current || open) return;
+      const max = e.currentTarget.parentNode.clientWidth - 112;
+      const dx = Math.max(0, Math.min(e.clientX - drag.current.x, max));
+      if (dx > 5) drag.current.moved = true;
+      setPull(dx / max);
+    };
+    const up = () => { if (pull > 0.6) setOpen(true); else setPull(0); };
+    const gap = open ? undefined : pull * 40;
+
+    return <div className={`lx ${open ? "open" : ""}`} role="dialog" aria-modal="true" aria-label="Lì xì doanh thu đang live">
+      <style>{LX_CSS}</style>
+      {open && <div className="lx-in">
+        <div className="lx-live">{liveRows.length ? `${liveRows.length} acc đang LIVE` : "Chưa có acc nào đang live"}</div>
+        <div className="lx-money" aria-label={fmtVND(total)}>{fmtVND(shown)}</div>
+        <div>Doanh thu xác nhận của các phiên đang live{failed > 0 && `, chưa tính ${failed} acc lỗi`}</div>
+        <div className="lx-board">
+          {byOwner.map(([name, v]) => <div className="lx-row" key={name}>
+            <span>{name}</span>
+            <div className="lx-bar"><i style={{ width: `${byOwner[0][1] ? v / byOwner[0][1] * 100 : 0}%` }}/></div>
+            <span>{fmtVND(Math.round(v))}</span>
+          </div>)}
+        </div>
+        <button className="lx-go" autoFocus onClick={() => setShow(false)}>Vào trang</button>
+      </div>}
+      <div className="lx-half top" style={{ transform: gap ? `translateY(${-gap}px)` : undefined }}><div className="lx-rays"/><div className="lx-hero"><div className="lx-kick">LÌ XÌ ĐINH MÙI 2027</div><div className="lx-big">LỘC LIVE</div></div></div>
+      <div className="lx-half bot" style={{ transform: gap ? `translateY(${gap}px)` : undefined }}><div className="lx-cta">
+          <div className="lx-note">Kéo con dê sang phải để xé lì xì <span aria-hidden="true"><i>›</i><i>›</i><i>›</i></span></div>
+          <div className="lx-chip">{liveRows.length ? `${liveRows.length} acc đang LIVE, lộc đang về` : "Chưa có acc nào đang live"}</div>
+        </div></div>
+      <div className="lx-track">
+        <button className="lx-grab" autoFocus aria-label="Xé lì xì" style={{ left: `calc((100% - 112px) * ${pull})` }}
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+          onClick={() => { if (!drag.current?.moved) setOpen(true); drag.current = null; }}>
+          <img src={TET_ZODIAC_IMG} alt=""/>
+        </button>
+      </div>
+      <button className="lx-skip" onClick={() => setShow(false)}>Bỏ qua</button>
+    </div>;
   }
 
   function App() {
@@ -4456,7 +5119,7 @@
     const liveCount = data.reduce((a,acc)=>a+(acc.sessions?.filter(s=>s.status===1).length||0),0);
 
     return <>
-      <TetPetals/>
+      <LiXiTotal data={data}/>
       <TetBanner/>
       <OrderToasts active={tab==="live"} data={data}/>
       <header className="header">
@@ -4468,6 +5131,7 @@
           <div className="header-sub">{data.length} tài khoản{liveCount>0&&` · ${liveCount} đang LIVE`}</div>
         </div>
         <div className="header-right">
+          <TetHeaderExtras/>
           <ThemeToggle/>
           {tab==="live" && fetchedAt && <div className="header-time">
             {cached&&<span style={{marginRight:6,fontSize:11,background:"var(--surface2)",border:"1px solid var(--border2)",borderRadius:4,padding:"2px 6px",color:"var(--text-muted)"}}>cache</span>}
@@ -4505,6 +5169,7 @@
         <TetCornerBranch/>
         <TetCornerBranch side="right"/>
         <TetCoupletPair/>
+        <TetPetals/>
       </div>
 
       <div className="main">
